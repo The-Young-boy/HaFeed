@@ -71,6 +71,7 @@
 :root.embedded[data-theme="light"] { --bg: #f3f3f3; --bg-hover: #ebebeb; --header: rgba(243,243,243,.85); --bg-raised: #e9e9e9; --line: rgba(0,0,0,.08); --shimmer: #e6e6e6; --shimmer-hi: #f0f0f0; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+html.web .win-only, html:not(.web) .web-only { display: none !important; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
 /* In the board: the board's own backdrop shows through, the same slight transparency as the widgets. */
 :root.embedded, :root.embedded body { background: transparent; }
@@ -429,6 +430,8 @@ input[type=range].bar:focus-visible::-webkit-slider-thumb { outline: 2px solid v
 .quote-open { margin: 0 0 6px; border-inline-start: 3px solid var(--accent); border-radius: 0 0 6px 6px; background: var(--accent-soft); }
 .quote-open .post { background: transparent; border: 0; animation: none; }
 .qsheet .panel { max-height: calc(100% - 48px); overflow-y: auto; }
+.sheet.wn-sheet { align-items: center; }
+.wn-sheet .panel { width: min(440px, 100%); }
 .qsheet .panel > :not(header) { margin: 12px 20px 20px; }
 .qsheet header h2 { font-size: 18px; line-height: 1.35; }
 /* The item the arrow keys are on. */
@@ -921,9 +924,9 @@ button:active:not(:disabled) { scale: .97; }
     <section data-t="notify">
       <h3>איך להתריע</h3>
       <div class="seg seg4" id="ntVia">
-        <button data-v="board"><svg viewBox="0 0 120 84" class="lay" aria-hidden="true"><rect x="1" y="1" width="118" height="82" rx="10" class="m-frame"/><rect x="8" y="70" width="104" height="8" rx="4" class="m-old"/><rect x="12" y="71" width="12" height="6" rx="3" class="m-new"/><rect x="10" y="50" width="54" height="15" rx="7.5" class="m-new"/><rect x="18" y="55.5" width="30" height="4" rx="2" class="m-pill"/></svg><b>על כפתור הלוח</b><small>שקט, בשורת המשימות</small></button>
-        <button data-v="toast"><svg viewBox="0 0 120 84" class="lay" aria-hidden="true"><rect x="1" y="1" width="118" height="82" rx="10" class="m-frame"/><rect x="8" y="70" width="104" height="8" rx="4" class="m-old"/><rect x="12" y="71" width="12" height="6" rx="3" class="m-new"/><rect x="58" y="24" width="54" height="38" rx="6" class="m-card"/><rect x="65" y="31" width="10" height="10" rx="5" class="m-new"/><rect x="79" y="32" width="26" height="4" rx="2" class="m-new"/><rect x="79" y="39" width="18" height="3" rx="1.5" class="m-old"/><rect x="65" y="47" width="40" height="3.5" rx="1.75" class="m-old"/><rect x="65" y="54" width="30" height="3.5" rx="1.75" class="m-old"/></svg><b>התראת Windows</b><small>חלון קטן בפינה</small></button>
-        <button data-v="both"><svg viewBox="0 0 120 84" class="lay" aria-hidden="true"><rect x="1" y="1" width="118" height="82" rx="10" class="m-frame"/><rect x="8" y="70" width="104" height="8" rx="4" class="m-old"/><rect x="12" y="71" width="12" height="6" rx="3" class="m-new"/><rect x="10" y="50" width="54" height="15" rx="7.5" class="m-new"/><rect x="18" y="55.5" width="30" height="4" rx="2" class="m-pill"/><rect x="58" y="24" width="54" height="38" rx="6" class="m-card"/><rect x="65" y="31" width="10" height="10" rx="5" class="m-new"/><rect x="79" y="32" width="26" height="4" rx="2" class="m-new"/><rect x="79" y="39" width="18" height="3" rx="1.5" class="m-old"/><rect x="65" y="47" width="40" height="3.5" rx="1.75" class="m-old"/><rect x="65" y="54" width="30" height="3.5" rx="1.75" class="m-old"/></svg><b>שניהם</b><small>חלון וגם כפתור</small></button>
+        <button data-v="board" class="win-only"><svg viewBox="0 0 120 84" class="lay" aria-hidden="true"><rect x="1" y="1" width="118" height="82" rx="10" class="m-frame"/><rect x="8" y="70" width="104" height="8" rx="4" class="m-old"/><rect x="12" y="71" width="12" height="6" rx="3" class="m-new"/><rect x="10" y="50" width="54" height="15" rx="7.5" class="m-new"/><rect x="18" y="55.5" width="30" height="4" rx="2" class="m-pill"/></svg><b>על כפתור הלוח</b><small>שקט, בשורת המשימות</small></button>
+        <button data-v="toast"><svg viewBox="0 0 120 84" class="lay" aria-hidden="true"><rect x="1" y="1" width="118" height="82" rx="10" class="m-frame"/><rect x="8" y="70" width="104" height="8" rx="4" class="m-old"/><rect x="12" y="71" width="12" height="6" rx="3" class="m-new"/><rect x="58" y="24" width="54" height="38" rx="6" class="m-card"/><rect x="65" y="31" width="10" height="10" rx="5" class="m-new"/><rect x="79" y="32" width="26" height="4" rx="2" class="m-new"/><rect x="79" y="39" width="18" height="3" rx="1.5" class="m-old"/><rect x="65" y="47" width="40" height="3.5" rx="1.75" class="m-old"/><rect x="65" y="54" width="30" height="3.5" rx="1.75" class="m-old"/></svg><span class="win-only"><b>התראת Windows</b><small>חלון קטן בפינה</small></span><span class="web-only"><b>התראה</b><small>של המכשיר</small></span></button>
+        <button data-v="both" class="win-only"><svg viewBox="0 0 120 84" class="lay" aria-hidden="true"><rect x="1" y="1" width="118" height="82" rx="10" class="m-frame"/><rect x="8" y="70" width="104" height="8" rx="4" class="m-old"/><rect x="12" y="71" width="12" height="6" rx="3" class="m-new"/><rect x="10" y="50" width="54" height="15" rx="7.5" class="m-new"/><rect x="18" y="55.5" width="30" height="4" rx="2" class="m-pill"/><rect x="58" y="24" width="54" height="38" rx="6" class="m-card"/><rect x="65" y="31" width="10" height="10" rx="5" class="m-new"/><rect x="79" y="32" width="26" height="4" rx="2" class="m-new"/><rect x="79" y="39" width="18" height="3" rx="1.5" class="m-old"/><rect x="65" y="47" width="40" height="3.5" rx="1.75" class="m-old"/><rect x="65" y="54" width="30" height="3.5" rx="1.75" class="m-old"/></svg><b>שניהם</b><small>חלון וגם כפתור</small></button>
         <button data-v="off"><svg viewBox="0 0 120 84" class="lay" aria-hidden="true"><rect x="1" y="1" width="118" height="82" rx="10" class="m-frame"/><path class="m-bell" d="M60 16c-9.4 0-16 7.2-16 16.5v11L38 52h44l-6-8.5v-11C76 23.2 69.4 16 60 16z"/><circle class="m-bell" cx="60" cy="58" r="5"/><path class="m-slash" d="M40 14 80 66"/></svg><b>כבוי</b><small>בלי התראות</small></button>
       </div>
       <div class="nt-sum" id="ntSum"><span id="ntSumText"></span><button class="chip" id="ntTest">ניסיון</button></div>
@@ -933,7 +936,7 @@ button:active:not(:disabled) { scale: .97; }
         <div id="ntChannels"></div>
         <h3 class="nt-h">כללים</h3>
         <div class="row"><span>שקט בלילה<small>מ-<input type="time" id="ntFrom"> עד <input type="time" id="ntTo"></small></span><button class="switch" role="switch" id="ntNight" aria-label="שקט בלילה"></button></div>
-        <div class="row"><span>לא כשהלוח פתוח<small>כשאתה כבר מסתכל על הפיד, אין התראה</small></span><button class="switch" role="switch" id="ntNotOpen" aria-label="לא כשהלוח פתוח"></button></div>
+        <div class="row"><span><span class="win-only">לא כשהלוח פתוח</span><span class="web-only">לא כשהפיד פתוח</span><small>כשאתה כבר מסתכל על הפיד, אין התראה</small></span><button class="switch" role="switch" id="ntNotOpen" aria-label="לא כשהלוח פתוח"></button></div>
         <div class="row"><span>איחוד הצפות<small>הרבה הודעות בבת אחת? התראה אחת שמסכמת אותן</small></span><button class="switch" role="switch" id="ntMerge" aria-label="איחוד הצפות"></button></div>
         <div class="nt-shabbat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3c.6 1.5-.5 2.3-.5 3.5S8.5 8 8.5 8 9.5 7 9 5.5C10.5 6.5 11 8 11 9a3 3 0 0 1-6 0c0-2 2-3.2 3-6zm8 0c.6 1.5-.5 2.3-.5 3.5S16.5 8 16.5 8s1-1 .5-2.5C18.5 6.5 19 8 19 9a3 3 0 0 1-6 0c0-2 2-3.2 3-6zM6 13h4v8H6zm8 0h4v8h-4z"/></svg>בשבת ובחג אין התראות, מכניסת השבת עד צאתה לפי זמני ירושלים.</div>
       </div>
@@ -983,7 +986,7 @@ button:active:not(:disabled) { scale: .97; }
     <section data-t="display">
       <h3>צבעים</h3>
       <div class="seg seg3" id="setTheme">
-        <button data-v="auto"><b>אוטומטי</b><small>לפי Windows</small></button>
+        <button data-v="auto"><b>אוטומטי</b><small><span class="win-only">לפי Windows</span><span class="web-only">לפי המכשיר</span></small></button>
         <button data-v="light"><b>בהיר</b><small>תמיד</small></button>
         <button data-v="dark"><b>כהה</b><small>תמיד</small></button>
       </div>
@@ -1013,7 +1016,7 @@ button:active:not(:disabled) { scale: .97; }
       </div>
       <div class="hint" id="saverNow"></div>
       <div class="hint">בזמן חיסכון:</div>
-      <div class="row sub"><span>בלי עבודה ברקע<small>כשהלוח סגור: אין התראות, והווידג'טים לא מתעדכנים</small></span><button class="switch" role="switch" data-sv="svBg" aria-label="בלי עבודה ברקע"></button></div>
+      <div class="row sub"><span>בלי עבודה ברקע<small><span class="win-only">כשהלוח סגור: אין התראות, והווידג'טים לא מתעדכנים</span><span class="web-only">כשהפיד ברקע: אין התראות</span></small></span><button class="switch" role="switch" data-sv="svBg" aria-label="בלי עבודה ברקע"></button></div>
       <div class="row sub"><span>סרטונים רק בלחיצה<small>נטען רק פריים אחד לתצוגה. הסרטון עצמו נטען כשלוחצים עליו</small></span><button class="switch" role="switch" data-sv="svVid" aria-label="סרטונים רק בלחיצה"></button></div>
       <div class="row sub"><span>בלי סטטוס<small>הסטטוס טוען תמונות מכל הערוצים</small></span><button class="switch" role="switch" data-sv="svStatus" aria-label="בלי סטטוס"></button></div>
       <div class="row sub"><span>בלי תמונות<small>כמו "טקסט בלבד": תמונה נטענת רק בלחיצה</small></span><button class="switch" role="switch" data-sv="svPics" aria-label="בלי תמונות"></button></div>
@@ -1025,7 +1028,7 @@ button:active:not(:disabled) { scale: .97; }
       <div class="row"><span>תגובות אימוג'י<small>מונים, ואפשרות להגיב באתרים שתומכים</small></span><button class="switch" role="switch" id="setReacts" aria-label="תגובות אימוג'י"></button></div>
       <div class="row"><span>ניגון אוטומטי של סרטונים<small>סרטון מתנגן כשהוא על המסך</small></span><button class="switch" role="switch" id="setAutoplay" aria-label="ניגון אוטומטי של סרטונים"></button></div>
       <div class="row sub" id="setSoundRow"><span>עם קול<small>בלי לחיצה. כבוי: הסרטון מתנגן מושתק</small></span><button class="switch" role="switch" id="setSound" aria-label="קול בניגון האוטומטי"></button></div>
-      <div class="row"><span>סרטון בחלון גדול<small>לחיצה על סרטון פותחת אותו בחלון גדול, כמו תמונה. כבוי: הסרטון מתנגן בתוך ההודעה</small></span><button class="switch" role="switch" id="setVidBig" aria-label="סרטון בחלון גדול"></button></div>
+      <div class="row"><span>סרטון בחלון גדול<small>לחיצה על סרטון פותחת אותו בחלון גדול, כמו תמונה. כבוי: הסרטון מתנגן בתוך ההודעה. ברירת המחדל: דלוק רק בתצוגה צפופה</small></span><button class="switch" role="switch" id="setVidBig" aria-label="סרטון בחלון גדול"></button></div>
       <div class="row"><span>מספר חדשות בלשוניות<small>כמה ידיעות חדשות הגיעו לכל לשונית מאז שהיית בה</small></span><button class="switch" role="switch" id="setTabCounts" aria-label="מספר חדשות בלשוניות"></button></div>
     </section>
     <section data-t="advanced">
@@ -1034,14 +1037,14 @@ button:active:not(:disabled) { scale: .97; }
         <label>עד <input type="number" min="0" max="3600" id="setKeepSec"> שניות</label>
         <label>ועד <input type="number" min="0" max="500" id="setKeepItems"> ידיעות חדשות</label>
       </div>
-      <div class="hint">כשחוזרים ללוח בתוך הזמן הזה, ונוספו פחות ידיעות מהמספר הזה, הפיד נשאר איפה שעצרת. אחרת הוא קופץ לידיעות החדשות.</div>
+      <div class="hint"><span class="win-only">כשחוזרים ללוח</span><span class="web-only">כשחוזרים לפיד</span> בתוך הזמן הזה, ונוספו פחות ידיעות מהמספר הזה, הפיד נשאר איפה שעצרת. אחרת הוא קופץ לידיעות החדשות.</div>
     </section>
     <section data-t="advanced">
       <h3>בפיד</h3>
       <div class="row"><span>איחוד ידיעות כפולות<small>אותה ידיעה מכמה ערוצים מופיעה פעם אחת, בגרסה המלאה יותר</small></span><button class="switch" role="switch" id="setMerge" aria-label="איחוד ידיעות כפולות"></button></div>
       <div class="row"><span>טקסט בלבד<small>תמונות וסרטונים לא נטענים עד שלוחצים. לחיבור איטי או מסונן</small></span><button class="chev" id="setTextOnlyMore" aria-expanded="false" aria-label="לפי ערוץ" title="לפי ערוץ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button><button class="switch" role="switch" id="setTextOnly" aria-label="טקסט בלבד"></button></div>
       <div id="setTextOnlyList" hidden></div>
-      <div class="row"><span>צליל במבזק<small>צליל קצר כשמגיע מבזק והלוח פתוח. לא בשבת ובחג</small></span><button class="switch" role="switch" id="setBrkSound" aria-label="צליל במבזק"></button></div>
+      <div class="row"><span>צליל במבזק<small>צליל קצר כשמגיע מבזק <span class="win-only">והלוח פתוח</span><span class="web-only">והפיד פתוח</span>. לא בשבת ובחג</small></span><button class="switch" role="switch" id="setBrkSound" aria-label="צליל במבזק"></button></div>
       <div class="row"><span>הצגת פרסומות<small>ידיעות שהערוץ סימן כפרסומת. כבוי: לא מוצגות</small></span><button class="switch" role="switch" id="setAds" aria-label="הצגת פרסומות"></button></div>
     </section>
     <section data-t="advanced">
@@ -1074,7 +1077,7 @@ button:active:not(:disabled) { scale: .97; }
     <section data-t="advanced">
       <h3>רענון</h3>
       <div class="nums"><label>בדיקה אם יש חדש כל <input type="number" min="10" max="600" id="setPoll"> שניות</label></div>
-      <div class="hint">כשהלוח פתוח. כשהוא סגור, הפיד בודק רק בשביל ההתראות והווידג'טים.</div>
+      <div class="hint"><span class="win-only">כשהלוח פתוח. כשהוא סגור, הפיד בודק רק בשביל ההתראות והווידג'טים.</span><span class="web-only">כשהפיד פתוח.</span></div>
     </section>
     <section data-t="advanced">
       <h3>משפטים למחיקה</h3>
@@ -1093,11 +1096,16 @@ button:active:not(:disabled) { scale: .97; }
       <h3>גיבוי, ניקוי ואיפוס</h3>
       <div class="nt-quick"><button class="chip" id="bkSave">שמירת גיבוי לקובץ</button><label class="chip" for="bkFile">שחזור מקובץ</label><input type="file" id="bkFile" accept=".json,application/json" hidden><button class="chip" id="cacheClear">ניקוי זיכרון הפיד</button><button class="chip danger" id="resetAll">איפוס כל ההגדרות</button></div>
       <div class="hint">הגיבוי נשמר בתיקיית המסמכים, ואפשר להעביר אותו למחשב אחר. ההתחברויות לא נכללות. ניקוי הזיכרון מוחק את הידיעות השמורות וטוען מחדש.</div>
+      <div class="win-only">
+        <h3>הפיד בטלפון</h3>
+        <div class="nt-quick"><button class="chip" id="pairCopy">העתקת קוד צימוד</button></div>
+        <div class="hint">הקוד מעביר את ההתחברויות של המחשב לגרסת הווב: מדביקים אותו שם בלחיצה על "התחברות" באחד הערוצים. הקוד פותח את החשבונות שלך. אל תשלח אותו לאף אחד.</div>
+      </div>
     </section>
     <section data-t="about" class="about">
       <img id="aboutLogo" alt="" width="72" height="72">
       <h2>הפיד</h2>
-      <p>ערוצי חדשות ועדכונים, בפיד אחד מסודר, בתוך לוח הווידג'טים של Windows.</p>
+      <p>ערוצי חדשות ועדכונים, בפיד אחד מסודר, <span class="win-only">בתוך לוח הווידג'טים של Windows</span><span class="web-only">בכל מכשיר</span>.</p>
       <dl>
         <dt>ערוצים</dt><dd id="aboutCount"></dd>
         <dt>גרסה</dt><dd id="aboutVer"></dd>
@@ -1107,9 +1115,9 @@ button:active:not(:disabled) { scale: .97; }
       <div class="about-links"><button class="chip" id="whatsNew">מה חדש בגרסה</button><button class="chip" id="reportBtn">דיווח על בעיה</button><button class="chip" id="techBtn" title="להדבקה בפורום או בהודעה פרטית">העתקת פרטים טכניים</button><button class="chip" id="keysBtn">קיצורי מקלדת</button></div>
       <div class="row upd-auto" id="updAutoRow"><span>עדכונים אוטומטיים<small>הפיד בודק ב-GitHub פעם בכמה שעות, ומתעדכן לבד</small></span><button class="switch" role="switch" id="updAuto" aria-label="עדכונים אוטומטיים"></button></div>
       <p class="hint">התוכן שייך לערוצים עצמם. הפיד רק מציג אותו, ובכל ידיעה יש דרך להגיע לאתר המקור.</p>
-      <p class="hint">ההגדרות, ההתחברויות והתגובות שלך נשמרות רק במחשב הזה. ההתחברויות נשמרות מוצפנות.</p>
+      <p class="hint">ההגדרות, ההתחברויות והתגובות שלך נשמרות רק <span class="win-only">במחשב הזה. ההתחברויות נשמרות מוצפנות.</span><span class="web-only">בדפדפן הזה, במכשיר הזה.</span></p>
       <p class="hint">האימוג'י: Noto Emoji של Google.</p>
-      <p class="hint">אחות של הפיד: <b>הלוח</b> - זמני היום, שבת וחג, מזג אוויר, רדיו ולימוד יומי, עם ווידג'טים להצמדה. אפשר להתקין את שניהם באותו מחשב. <a href="https://github.com/The-Young-boy/HaLuach/releases/latest">להורדה</a></p>
+      <p class="hint win-only">אחות של הפיד: <b>הלוח</b> - זמני היום, שבת וחג, מזג אוויר, רדיו ולימוד יומי, עם ווידג'טים להצמדה. אפשר להתקין את שניהם באותו מחשב. <a href="https://github.com/The-Young-boy/HaLuach/releases/latest">להורדה</a></p>
       <div class="credit">
         <div>נבנה באהבה ע"י <b>יאנג בוי</b></div>
         <div class="credit-btns">
@@ -1128,7 +1136,7 @@ button:active:not(:disabled) { scale: .97; }
 
     <section class="wiz-step" data-step="0">
       <div class="wiz-art" id="wizCloud" aria-hidden="true"></div>
-      <h2 id="wizTitle">כל החדשות שלך, בלוח הווידג'טים</h2>
+      <h2 id="wizTitle">כל החדשות שלך, <span class="win-only">בלוח הווידג'טים</span><span class="web-only">במקום אחד</span></h2>
       <p>עשרות ערוצי חדשות, מוזיקה, ישיבות ודילים, בפיד אחד מסודר לפי זמן. בכמה צעדים קצרים נבחר מה יופיע כאן.</p>
       <p class="wiz-note">אפשר לשנות הכל אחר כך, בגלגל השיניים שבראש הפיד.</p>
     </section>
@@ -1152,20 +1160,21 @@ button:active:not(:disabled) { scale: .97; }
         </svg>
       </div>
       <h2>ערוצים שדורשים התחברות</h2>
-      <p>הדלקת ערוצים שפתוחים רק למי שמחובר עם Google. כל ערוץ דורש התחברות משלו, וזה הולך ככה:</p>
-      <ol class="wiz-howto">
+      <p class="win-only">הדלקת ערוצים שפתוחים רק למי שמחובר עם Google. כל ערוץ דורש התחברות משלו, וזה הולך ככה:</p>
+      <p class="web-only">בגרסת הווב ההתחברות עוברת מהפיד במחשב: שם, בהגדרות &gt; מתקדם, לוחצים "העתקת קוד צימוד". כאן לוחצים "התחברות" ומדביקים את הקוד. קוד אחד מחבר את כל הערוצים.</p>
+      <ol class="wiz-howto win-only">
         <li>לוחצים "התחברות עם Google". נפתח חלון עם האתר של הערוץ.</li>
         <li>באתר לוחצים על כפתור ההתחברות שלו, ומתחברים ל-Google. מהערוץ השני והלאה זו רק בחירת חשבון.</li>
         <li>מחכים שהערוץ ייפתח ויציג את ההודעות שלו.</li>
         <li><b>סוגרים את החלון, וחוזרים ללוח הווידג'טים.</b> רק כשהחלון נסגר, ההתחברות נקלטת. אם יש עוד ערוץ, ייפתח החלון הבא.</li>
       </ol>
-      <p class="wiz-note">האשף לא מתאפס בזמן הזה: כשחוזרים ללוח, הוא ממשיך מאותו מקום. ההתחברות נשמרת רק במחשב הזה, ומשמשת רק לקריאת הערוצים. אפשר גם לדלג ולהתחבר אחר כך מההגדרות.</p>
+      <p class="wiz-note win-only">האשף לא מתאפס בזמן הזה: כשחוזרים ללוח, הוא ממשיך מאותו מקום. ההתחברות נשמרת רק במחשב הזה, ומשמשת רק לקריאת הערוצים. אפשר גם לדלג ולהתחבר אחר כך מההגדרות.</p>
       <div class="wiz-scroll" id="wizLogin"></div>
     </section>
 
     <section class="wiz-step" data-step="3" hidden>
       <h2>על מה להתריע?</h2>
-      <p>התראה כשמגיעה ידיעה, גם כשהלוח סגור. אפשר לשנות אחר כך בהגדרות.</p>
+      <p>התראה כשמגיעה ידיעה<span class="win-only">, גם כשהלוח סגור</span><span class="web-only"></span>. אפשר לשנות אחר כך בהגדרות.</p>
       <div class="seg wiz-via" id="wizVia"></div>
       <div id="wizNotify"></div>
     </section>
@@ -1188,7 +1197,7 @@ button:active:not(:disabled) { scale: .97; }
       </div>
       <div class="wiz-opt">
         <svg viewBox="0 0 120 40" class="wiz-mini sm" aria-hidden="true"><rect x="1" y="1" width="118" height="38" rx="8" class="m-frame"/><svg x="48" y="8" width="24" height="24" viewBox="0 0 24 24"><path class="m-ico" d="M13 3a9 9 0 0 0-9 9H1l3.9 3.9.1.1L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg></svg>
-        <span><b>זכירת המיקום</b><small>חוזרים ללוח תוך <input type="number" min="0" max="3600" id="wizKeepSec"> שניות, ונוספו פחות מ-<input type="number" min="0" max="500" id="wizKeepItems"> ידיעות? הפיד נשאר איפה שעצרת.</small></span>
+        <span><b>זכירת המיקום</b><small><span class="win-only">חוזרים ללוח</span><span class="web-only">חוזרים לפיד</span> תוך <input type="number" min="0" max="3600" id="wizKeepSec"> שניות, ונוספו פחות מ-<input type="number" min="0" max="500" id="wizKeepItems"> ידיעות? הפיד נשאר איפה שעצרת.</small></span>
       </div>
       <div class="wiz-opt">
         <span><b>סטטוס</b><small>הידיעות הפופולריות עם תמונה או סרטון, בשורה בראש הפיד. כמו סטטוס בוואטסאפ.</small></span>
@@ -1205,7 +1214,7 @@ button:active:not(:disabled) { scale: .97; }
       </div>
       <h2>הכל מוכן</h2>
       <p id="wizSummary"></p>
-      <div class="wiz-widgets"><span class="plus" aria-hidden="true">+</span><span><b>ווידג'טים בלוח</b><small>בלוח לוחצים על "+" (הוספת ווידג'טים), בוחרים "הפיד" ומוסיפים: חדשות אחרונות, מבזקים, סטטוס ועוד.</small></span></div>
+      <div class="wiz-widgets win-only"><span class="plus" aria-hidden="true">+</span><span><b>ווידג'טים בלוח</b><small>בלוח לוחצים על "+" (הוספת ווידג'טים), בוחרים "הפיד" ומוסיפים: חדשות אחרונות, מבזקים, סטטוס ועוד.</small></span></div>
     </section>
 
     <div class="wiz-foot">
@@ -1246,6 +1255,7 @@ button:active:not(:disabled) { scale: .97; }
 <div class="toast" id="toast"></div>
 
 <script>
+const WEB = !!window.HAFEED_WEB;   // the web version (web/shim.js): no board, no Windows
 "use strict";
 const PAGE = 20, POLL_MS = 15000;
 const $ = (s) => document.querySelector(s);
@@ -1301,6 +1311,8 @@ const SOURCES = [
   { id: "hmnews", name: "מבזקי המחדש", cat: "news", kind: "hmnews", base: "https://hm-news.co.il",
     logo: "https://hm-news.co.il/wp-content/uploads/2026/06/cropped-hm-icon-1.png" },
   { id: "kore", name: "כל רגע", note: "עדכונים שוטפים, שורה אחת כל עדכון", cat: "news", kind: "kore", base: "https://www.kore.co.il",
+    logo: "https://www.google.com/s2/favicons?domain=www.kore.co.il&sz=64" },
+  { id: "koremoments", name: "כל רגע - רגעים", note: "פוסטים קצרים עם תמונה או סרטון", cat: "news", kind: "koreshorts", base: "https://www.kore.co.il",
     logo: "https://www.google.com/s2/favicons?domain=www.kore.co.il&sz=64" },
   { id: "myshemesh", name: "מיין שמש", note: "חדשות בית שמש", cat: "news", kind: "chat", variant: "chatfree", base: "https://myshemesh.co.il",
     logo: "https://myshemesh.co.il/api/files/27ae34f9175316e16fcbb9bc47a3deb62d2ab3c9" },
@@ -1559,6 +1571,22 @@ const ADAPTERS = {
     },
     rewind: (src, kept) => kept.length,
   },
+  // kore.co.il "רגעים": short posts, each a picture or a video. POST {page} to the mplus API; 20 per page.
+  koreshorts: {
+    async page(src, at) {
+      const p = at || 0;
+      const j = await get(src, `${src.base}/api_mplus/mplus/results`, { method: "POST", body: JSON.stringify({ page: p, only_video: 1 }), type: "application/json; charset=utf-8", cache: true });
+      const items = (j.data?.items || []).map((m) => {
+        // kore video is HLS (m3u8); setVid plays it via hls.js (its MP4 is blocked on NetFree). The thumbnail is the poster.
+        const media = m.video ? [{ kind: "video", url: `https://video.kore.co.il/cdn.php?token=${m.video}`, poster: `https://video.kore.co.il/cdn.php?token=${m.video}&type=thumbnail`, size: null }]
+          : m.pic_parsed ? [{ kind: "image", url: m.pic_parsed, size: null }] : [];
+        const body = decode(String(m.short_text || "")).replace(/\s+/g, " ").trim();
+        return { src: src.id, id: m.id, url: `${src.base}/shorts`, t: ilTime(m.date_created), norm: { title: "", body, media }, gone: !body && !media.length, ad: false };
+      });
+      return { items, next: items.length ? p + 1 : 0 };
+    },
+    rewind: (src, kept) => Math.ceil(kept.length / PAGE),
+  },
   // A news site's articles: one page (its feed gives the newest), each with its picture and link.
   article: {
     async page(src) {
@@ -1608,7 +1636,8 @@ const ADAPTERS = {
       if (src.channel === "ALL_CHANNELS") return this.page(src);
       if (!authentiAll || Date.now() - authentiAll.at > 8000) {
         const p = get(src, `${src.base}/api/get_messages_optimized.php?source=ALL_CHANNELS&last_id=0`);
-        authentiAll = { at: Date.now(), p }; p.catch(() => { authentiAll = null; });
+        const box = (authentiAll = { at: Date.now(), p });
+        p.then((d) => { const ids = (d.messages || []).map((m) => +m.id).filter(Boolean); if (ids.length) Object.assign(box, { lo: Math.min(...ids), hi: Math.max(...ids) }); }, () => { authentiAll = null; });
       }
       return authentiItems(src, ((await authentiAll.p).messages || []).filter((m) => (m.source || "").trim() === src.channel));
     },
@@ -1723,7 +1752,7 @@ function loginRow(s, after) {
   if (state === "wait") b.disabled = true;
   b.addEventListener("click", async () => {
     if (state === "on") { await authStatus(`?site=${encodeURIComponent(host)}&do=logout`); dirty = true; return after(); }
-    b.disabled = true; b.textContent = "התחבר בחלון, ואז סגור אותו";
+    b.disabled = true; b.textContent = window.HAFEED_WEB ? "מחכה לקוד הצימוד..." : "התחבר בחלון, ואז סגור אותו";
     await signIn(s); after();
   });
   row.append(avatar(s), txt, b);
@@ -1746,7 +1775,7 @@ async function signInAll(btn) {
     btn.lastChild.textContent = `${s.name} (${i + 1} מתוך ${todo.length}): התחבר בחלון, ואז סגור אותו`;
     await signIn(s);
   }
-  btn.disabled = false; btn.lastChild.textContent = "התחברות עם Google";
+  btn.disabled = false; btn.lastChild.textContent = WEB ? "התחברות עם קוד צימוד" : "התחברות עם Google";
 }
 
 // ---------- text normalization (the chat platform's markdown-ish format) ----------
@@ -1857,6 +1886,36 @@ function fillText(node, text) {
   node.append(text.slice(i));
 }
 
+// ---------- HLS video (kore "רגעים") ----------
+// kore serves its video only as HLS (m3u8); its MP4 is blocked on NetFree, and a Chromium <video> can't play
+// HLS. hls.js is fetched once (through the proxy; cdnjs passes NetFree) the first time an HLS video plays.
+const isHls = (u) => /\.m3u8(\?|#|$)|video\.kore\.co\.il\/cdn\.php/.test(u || "");
+let HLS_LIB;
+function loadHls() {
+  return HLS_LIB || (HLS_LIB = window.Hls ? Promise.resolve(window.Hls) : new Promise((res, rej) => {
+    const s = el("script");
+    s.src = "/winfeed/proxy?u=" + encodeURIComponent("https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.light.min.js");
+    s.onload = () => res(window.Hls); s.onerror = rej; document.head.append(s);
+  }));
+}
+// Point a <video> at a source. Plain file: straight to .src (keeps #t for the poster frame). HLS: hls.js,
+// kept on v._hls so clearVid can tear it down (else its buffers and fetch loops leak as the feed scrolls).
+function setVid(v, url) {
+  if (!isHls(url)) { v.src = url; return; }
+  const clean = url.split("#")[0];
+  loadHls().then((Hls) => {
+    if (!v.isConnected || v._hls || v.getAttribute("src")) return;
+    if (Hls && Hls.isSupported()) {
+      const h = v._hls = new Hls({ maxBufferLength: 20 }); h.loadSource(clean); h.attachMedia(v);
+      // The caller's play() ran before the manifest attached (HLS is async); retry once ready. Every setVid for HLS wants to play.
+      h.on(Hls.Events.MANIFEST_PARSED, () => { if (v._hls === h && v.paused) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); });
+    } else { v.src = clean; v.play?.().catch(() => {}); }   // a webview with native HLS
+  }).catch(() => {});
+}
+function clearVid(v) {
+  if (v._hls) { try { v._hls.destroy(); } catch {} v._hls = null; }
+  v.removeAttribute("src"); v.load();
+}
 function mediaBox(item, of) {
   const box = el("div", "media");
   if (item.size) box.style.aspectRatio = `${item.size[0]} / ${item.size[1]}`;
@@ -1889,7 +1948,7 @@ function mediaBox(item, of) {
     v.addEventListener("timeupdate", () => { if (v.duration) dur.textContent = clock(v.duration - v.currentTime); });
     v.addEventListener("play", () => box.classList.add("auto"));
     v.addEventListener("pause", () => box.classList.remove("auto"));
-    const start = () => { if (S.vidBig !== false) { v.pause(); return openVideo(item.url.split("#")[0]); } if (!v.getAttribute("src")) v.src = v.dataset.src; v.muted = false; v.controls = true; v.loop = false; grow(box.closest(".post"), () => box.classList.add("playing")); v.play();
+    const start = () => { if (vidBig()) { v.pause(); return openVideo(item.url.split("#")[0]); } if (!v.getAttribute("src") && !v._hls) setVid(v, v.dataset.src); v.muted = false; v.controls = true; v.loop = false; grow(box.closest(".post"), () => box.classList.add("playing")); v.play();
       // In compact the video grows to the full row: keep all of it on screen, for watching and scrolling on.
       if (density() === "dense") { const keep = () => box.scrollIntoView({ block: "nearest", behavior: "smooth" }); setTimeout(keep, 320); v.addEventListener("loadedmetadata", () => setTimeout(keep, 50), { once: true }); } };
     play.addEventListener("click", start);
@@ -1988,7 +2047,7 @@ function muteMenu(actions, src, it, anchor) {
   save.addEventListener("click", () => { fadeOut(m); toast(toggleSaved(it) ? "נשמר. כל השמורים בכפתור {bookmark} למעלה" : "הוסר מהשמורים"); });
   m.append(save);
   // Download: each picture, video or audio file of the post into the Downloads folder (the provider downloads it).
-  const files = norm(it).media.filter((x) => /^https:/.test(x.url) && !privateMedia(x.url));
+  const files = norm(it).media.filter((x) => /^https:/.test(x.url) && !privateMedia(x.url) && !isHls(x.url));
   const WHAT = { image: "התמונה", video: "הסרטון", audio: "השמע" };
   files.forEach((x, i) => {
     const b = item("download", `הורדת ${WHAT[x.kind] || "הקובץ"}${files.length > 1 ? ` ${i + 1}` : ""}`);
@@ -2122,8 +2181,8 @@ function render(it, fresh) {
   const actions = el("div", "actions");
   fillReactions(actions, it);
   // Share = a picture of the post on the clipboard; a video post also offers the video file itself.
-  const vid = n.media.find((x) => x.kind === "video");
-  if (vid) {
+  const vid = n.media.find((x) => x.kind === "video" && !isHls(x.url));
+  if (vid && !window.HAFEED_WEB) {   // the web version cannot put a file on the clipboard; HLS has no single file to copy
     const file = el("button", "share"); file.innerHTML = svg(ICON.film); file.title = "העתקת הסרטון כקובץ"; file.setAttribute("aria-label", file.title);
     file.addEventListener("click", () => copyVideoFile(vid.url, file));
     actions.append(file);
@@ -2407,7 +2466,9 @@ function openTab(t) {
 async function refreshFromTop() {
   const st = stream; loading = true; seen = new Set();
   let items = [];
-  try { items = await next(st, PAGE); } finally { if (st === stream) loading = false; }
+  try {
+    items = await next(st, PAGE);
+  } finally { if (st === stream) loading = false; }
   if (st !== stream) return;
   if (!items.length) { setOnline(st.lanes.some((l) => l.ok)); return; }
   setOnline(true); rememberBreaking(items);
@@ -2417,6 +2478,7 @@ async function refreshFromTop() {
     const top = shown[0]?._item?.t || 0;
     seen = new Set([...items.map(keyOf), ...shown.map((p) => p.dataset.key)]);
     pending = items.filter((it) => it.t > top && !shown.some((p) => p.dataset.key === keyOf(it)));
+    if (items.length === PAGE && items.at(-1).t > top) st.hole = true;   // more than one page is new: the pill builds the feed again
     return updatePill();
   }
   seen = new Set(items.map(keyOf));
@@ -2443,6 +2505,8 @@ function applyOrder() {
 
 // Text size, colours, compact view: classes and an attribute on <html>.
 const density = () => S.density || (S.compact ? "dense" : "normal");   // "compact" = the old dense switch
+// A video opens in the large window: the user's choice, else only in dense view (its row has no room to play in).
+const vidBig = () => S.vidBig ?? density() === "dense";
 function applyLook() {
   const r = document.documentElement;
   for (const f of ["s", "l"]) r.classList.toggle("font-" + f, S.font === f);
@@ -2492,8 +2556,22 @@ async function poll(force = false) {
   loadBreaking();
   const srcs = tabSources(tab), st = stream;
   if (!st) return;   // the feed was let go while the board was closed (releaseFeed); opening it builds a new one
-  const results = await Promise.all(srcs.map((s) => newest(s).then((p) => p.items, () => null)));
+  const pages = await Promise.all(srcs.map((s) => newest(s).catch(() => null)));
   if (st !== stream) return;   // the tab changed while this poll was out: its results belong to the old feed
+  const results = pages.map((p) => p && p.items);
+  // A source whose whole newest page is newer than what we had (the board was closed for hours) has a hole between
+  // them and what is shown. The feed is then built again from the newest, the way the site loads: one chain back,
+  // with no hole and no limit. It happens when the new items would go in anyway (or on the pill).
+  pages.forEach((p, i) => {
+    const lane = st.lanes.find((l) => l.src.id === srcs[i].id);
+    // A full page only: Authenti per channel is one shared request filtered to the channel, so a quiet channel's
+    // one new item is not a hole.
+    if (p?.next && lane?.maxT && p.items.length >= PAGE && Math.min(...p.items.map((x) => x.t)) > lane.maxT) st.hole = true;
+  });
+  // Authenti per channel: the shared request has every channel's newest messages (ids run across channels). If its
+  // oldest is newer than the newest one the last poll saw, messages fell between the two polls, in some channel.
+  const auth = authentiAll?.hi && srcs.some((s) => s.kind === "authenti" && s.channel !== "ALL_CHANNELS");
+  if (auth) { if (st.authTop && authentiAll.lo > st.authTop) st.hole = true; st.authTop = Math.max(st.authTop || 0, authentiAll.hi); }
   setOnline(results.some(Boolean) || !srcs.length);
   results.forEach((list, i) => health(srcs[i], !!list));
   // Only items newer than anything already fetched from that source are new. Older ones that were not
@@ -2518,7 +2596,7 @@ async function poll(force = false) {
   if (!inSaved) seeTab(tab);
   pending = [...fresh, ...pending].sort((a, b) => b.t - a.t);
   // New items never shift the page under the reader: they go in only at the newest edge and after a quiet moment.
-  if (force || (fromEdge() < 80 && !document.hidden && idle())) { flushPending(); trim(); if (chat()) toEdge(); } else showPill();
+  if (force || (fromEdge() < 80 && !document.hidden && idle())) { if (st.hole) return openTab(tab); flushPending(); trim(); if (chat()) toEdge(); } else showPill();
 }
 
 function flushPending() {
@@ -2533,7 +2611,7 @@ function updatePill() {
   $("#pill").classList.toggle("show", pending.length > 0 || far);
 }
 const showPill = updatePill;
-function jumpToNewest() { flushPending(); trim(); toEdge(true); }
+function jumpToNewest() { if (stream?.hole) return openTab(tab); flushPending(); trim(); toEdge(true); }
 // Memory: a long scroll leaves hundreds of posts (and their images) in the page. Back at the newest edge,
 // drop all but the newest 60; the stream rewinds so scrolling down loads them again.
 function trim(keep = 60, max = 120) {
@@ -2690,9 +2768,9 @@ async function oneOf(it) {
   return post;
 }
 const quoteSheet = (post) => floatSheet("ההודעה המצוטטת", post);
-function floatSheet(title, body) {
+function floatSheet(title, body, cls) {
   const post = body;
-  const sh = el("div", "sheet qsheet"), panel = el("div", "panel"), head = el("header"), x = el("button", "x");
+  const sh = el("div", "sheet qsheet" + (cls ? " " + cls : "")), panel = el("div", "panel"), head = el("header"), x = el("button", "x");
   requestAnimationFrame(() => requestAnimationFrame(() => sh.classList.add("show")));
   sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", title);
   x.setAttribute("aria-label", "סגירה"); x.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.6 12L4.3 5.7l1.4-1.4 6.3 6.3 6.3-6.3 1.4 1.4-6.3 6.3 6.3 6.3-1.4 1.4-6.3-6.3-6.3 6.3-1.4-1.4 6.3-6.3z"/></svg>`;
@@ -2703,6 +2781,7 @@ function floatSheet(title, body) {
   sh.addEventListener("click", (e) => { if (e.target === sh) close(); });
   document.addEventListener("keydown", esc, true);
   document.body.append(sh); x.focus();
+  return close;
 }
 // A click on a quote: in the feed already = go there. Otherwise by the setting (advanced): open it under the
 // quote (a second click closes it), in a floating window, or load the feed down to it (then in place).
@@ -2748,9 +2827,9 @@ function sourceRow(s, toggleOnly = false) {
   // "Also open via Authenti" only when Authenti's channels did load here (a filter can block the site).
   if (s.note && (!s.note.includes("אותנטי") || SOURCES.some((x) => x.via === "authenti"))) txt.append(el("small", null, s.note));
   if (isDown(s.id)) txt.append(el("small", "down-line", `לא עונה מ-${hhmm(HEALTH[s.id].since)}`));
-  if (s.login && !signedIn(s) && toggleOnly) txt.append(el("small", "lock", "דורש התחברות עם Google, בשלב הבא"));
+  if (s.login && !signedIn(s) && toggleOnly) txt.append(el("small", "lock", WEB ? "דורש קוד צימוד מהפיד במחשב, בשלב הבא" : "דורש התחברות עם Google, בשלב הבא"));
   if (s.login && !signedIn(s) && !toggleOnly) {
-    txt.append(el("small", null, "נדרשת התחברות עם Google"));
+    txt.append(el("small", null, WEB ? "נדרשת התחברות עם קוד צימוד" : "נדרשת התחברות עם Google"));
     const g = el("button", "google", "התחברות");
     g.addEventListener("click", async () => {
       g.disabled = true; g.textContent = "התחבר בחלון, ואז סגור אותו";
@@ -3079,7 +3158,7 @@ function buildSettings() {
   $("#setReacts").setAttribute("aria-checked", S.reactions !== false);
   $("#setAutoplay").setAttribute("aria-checked", S.autoplay !== false);
   $("#setSound").setAttribute("aria-checked", S.autoSound === true);
-  $("#setVidBig").setAttribute("aria-checked", S.vidBig !== false);
+  $("#setVidBig").setAttribute("aria-checked", vidBig());
   $("#setSoundRow").hidden = S.autoplay === false;
   $("#setKeepSec").value = S.keepSec; $("#setKeepItems").value = S.keepItems;
   document.querySelectorAll("#setFont button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === (S.font || "m")));
@@ -3197,6 +3276,42 @@ async function showWhatsNew() {
   panel.addEventListener("scroll", () => { if (panel.scrollTop + panel.clientHeight > panel.scrollHeight - 300) next(); });
   next();
 }
+// "What's new" box: pops once after an update, with short highlights of every version the user skipped.
+// A new source or setting ships OFF; its highlight carries `apply` so the same switch as in Settings sits in the box.
+//   apply: { src: "id" }  -> the source's own row+switch (bound to S.on, exactly as in Settings)
+//          { set: "key", on: value }  -> a setting switch (S[key] === on)
+// Keep ~1-4 short items per release, newest first. The newest entry's version is what marks the box seen.
+const WHATSNEW = [
+  { ver: "0.3.128", items: [
+    { title: "מקור חדש: כל רגע - רגעים", note: "פוסטים קצרים עם תמונה או וידאו. לחיצה על ההפעלה מוסיפה אותו לפיד", apply: { src: "koremoments" } },
+  ] },
+];
+const verArr = (v) => String(v || "0").split(".").map(Number);
+function verGt(a, b) { const x = verArr(a), y = verArr(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; }
+const maxVer = (a, b) => (!a ? b : !b ? a : verGt(a, b) ? a : b);
+// One highlight row: a source reuses its Settings row as-is; a setting gets a matching switch bound to S[key].
+function wnRow(item) {
+  if (item.apply?.src) { const s = byId(item.apply.src); if (s) return sourceRow(s, true); }
+  const row = el("div", "row"), txt = el("span", null, item.title);
+  if (item.note) txt.append(el("small", null, item.note));
+  if (item.apply?.set) {
+    const key = item.apply.set, want = item.apply.on, isOn = () => S[key] === want;
+    const sw = el("button", "switch"); sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", item.title);
+    sw.setAttribute("aria-checked", isOn());
+    sw.addEventListener("click", () => { S[key] = isOn() ? undefined : want; saveSettings(); dirty = true; sw.setAttribute("aria-checked", isOn()); });
+    row.append(txt, sw);
+  } else row.append(txt);
+  return row;
+}
+function showWhatsNewBox(groups) {
+  const box = el("div", "notes");
+  for (const g of groups) { box.append(el("h3", null, "גרסה " + g.ver)); for (const it of g.items) box.append(wnRow(it)); }
+  const foot = el("div"); foot.style.cssText = "margin-top:18px;display:flex;justify-content:flex-start";
+  const full = el("button", "chip", "ליומן המלא"); foot.append(full); box.append(foot);
+  const close = floatSheet("מה חדש", box, "wn-sheet");
+  full.addEventListener("click", () => { close(); showWhatsNew(); });
+}
+
 // A problem report: a new GitHub issue, filled in with the version, Windows and the provider's last log lines.
 // It opens in the browser; nothing is sent until the user submits it there.
 // What a problem report carries: the version, Windows, the channels that are on, and the provider's and page's logs.
@@ -3204,14 +3319,14 @@ async function techInfo() {
   const [st, sys, ua] = await Promise.all([upd(), fetch("/winfeed/report", { signal: AbortSignal.timeout(5000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
     navigator.userAgentData?.getHighEntropyValues(["platformVersion"]).catch(() => null)]);
   // The provider knows the exact build; the browser only whether it is Windows 11 (platform 13 and up).
-  const win = sys.build || (ua?.platformVersion ? `${parseInt(ua.platformVersion) >= 13 ? "Windows 11" : "Windows 10"} (${ua.platformVersion})` : "לא ידוע");
+  const win = WEB ? navigator.userAgent : sys.build || (ua?.platformVersion ? `${parseInt(ua.platformVersion) >= 13 ? "Windows 11" : "Windows 10"} (${ua.platformVersion})` : "לא ידוע");
   const names = enabled().map((s) => s.name).join(", ");
   const log = [sys.log ? "הספק:\n" + sys.log : "הספק: לא ענה", PLOG.length ? "הדף:\n" + PLOG.join("\n") : ""].filter(Boolean).join("\n\n").slice(-3800);
   return { ver: `${st?.current || "?"}${st?.dev ? " (פיתוח)" : ""}`, win, channels: `(${enabled().length}): ${names}`, log };
 }
 async function reportProblem() {
   const t = await techInfo();
-  const body = `**מה קרה?**\n\n\n**מה ציפית שיקרה?**\n\n\n---\nגרסה: ${t.ver}\nWindows: ${t.win}\nערוצים דלוקים ${t.channels}\n\n<details><summary>יומן</summary>\n\n\`\`\`\n${t.log}\n\`\`\`\n</details>\n`;
+  const body = `**מה קרה?**\n\n\n**מה ציפית שיקרה?**\n\n\n---\nגרסה: ${t.ver}\n${WEB ? "דפדפן" : "Windows"}: ${t.win}\nערוצים דלוקים ${t.channels}\n\n<details><summary>יומן</summary>\n\n\`\`\`\n${t.log}\n\`\`\`\n</details>\n`;
   openUrl("https://github.com/The-Young-boy/HaFeed/issues/new?title=" + encodeURIComponent("בעיה: ") + "&body=" + encodeURIComponent(body));
   toast("נפתח דף בעיה ב-GitHub. שום דבר לא נשלח עד שתלחצו שם על שליחה.");
 }
@@ -3220,7 +3335,7 @@ async function reportProblem() {
 async function copyTech() {
   toast("אוסף את הפרטים...");
   const t = await techInfo();
-  const text = `פרטים טכניים - הפיד\nגרסה: ${t.ver}\nWindows: ${t.win}\nערוצים דלוקים ${t.channels}\n\nיומן:\n${t.log}`;
+  const text = `פרטים טכניים - הפיד\nגרסה: ${t.ver}\n${WEB ? "דפדפן" : "Windows"}: ${t.win}\nערוצים דלוקים ${t.channels}\n\nיומן:\n${t.log}`;
   try { await navigator.clipboard.writeText(text); toast("הפרטים הועתקו. אפשר להדביק בפורום או בהודעה."); } catch { toast("ההעתקה לא הצליחה"); }
 }
 $("#whatsNew").addEventListener("click", showWhatsNew);
@@ -3237,7 +3352,7 @@ async function showUpdate(st) {
   // No answer while updating: the provider is down for the install. Keep asking (the time limit below still holds).
   if (!st && updSince) { if (Date.now() - updSince < 5 * 6e4) { clearTimeout(updTimer); updTimer = setTimeout(() => showUpdate(), 3000); return; } st = { state: "installing", current: $("#aboutVer").textContent, latest: "" }; }
   if (!st || st.dev) {
-    $("#aboutVer").textContent = st?.current ? `${st.current} (פיתוח, בלי עדכונים)` : "גרסת פיתוח";
+    $("#aboutVer").textContent = st?.web ? `גרסת ווב (${st.current})` : st?.current ? `${st.current} (פיתוח, בלי עדכונים)` : "גרסת פיתוח";
     $("#aboutUpd").hidden = $("#updAutoRow").hidden = true;
     return;
   }
@@ -3274,11 +3389,18 @@ $("#updBtn").addEventListener("click", async (e) => {
   showUpdate(await upd("?do=" + what));
 });
 $("#updAuto").addEventListener("click", async () => showUpdate(await upd("?auto=" + ($("#updAuto").getAttribute("aria-checked") === "true" ? "0" : "1"))));
-// After an update the page loads anew: say so once.
+// After an update the page loads anew. Show "what's new" once (a toast when nothing is box-worthy).
 upd().then((st) => {
-  if (!st || st.dev) return;
-  let seen = null; try { seen = localStorage.getItem("hz-ver"); localStorage.setItem("hz-ver", st.current); } catch {}
-  if (seen && seen !== st.current) toast(`הפיד עודכן לגרסה ${st.current}`);
+  if (!st) return;
+  let seen = null; try { seen = localStorage.getItem("hz-ver"); } catch {}
+  const mark = () => { try { localStorage.setItem("hz-ver", maxVer(st.current, WHATSNEW[0]?.ver) || st.current || ""); } catch {} };
+  if (!S.setup) return mark();   // brand-new user: the wizard introduces the feed, no box
+  // A recorded version shows every release since it ("all skipped"); none recorded (e.g. an old dev build) shows only the newest.
+  const base = seen ?? WHATSNEW[1]?.ver ?? "";
+  const groups = WHATSNEW.filter((r) => verGt(r.ver, base));
+  if (groups.length) showWhatsNewBox(groups);
+  else if (st.current && st.current !== seen && !st.dev) toast(`הפיד עודכן לגרסה ${st.current}`);
+  mark();
 });
 let cutEditing = null;
 function buildCuts() {
@@ -3368,7 +3490,7 @@ function accentUI() {
   if (!box.childElementCount) {
     const sq = (cls, title, v) => { const b = el("button", cls); b.title = title; b.setAttribute("aria-label", title); b.dataset.v = v; if (isHex(v)) b.style.background = v; box.append(b); return b; };
     // Windows: its own colour, with the Windows mark.
-    sq("win", "כמו Windows", "win").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>';
+    sq("win", WEB ? "ברירת מחדל" : "כמו Windows", "win").innerHTML = WEB ? "" : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>';
     for (const [n, c] of ACCENTS) sq("", n, c);
     sq("own", "צבע אחר", "own").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
     box.addEventListener("click", (e) => {
@@ -3418,7 +3540,16 @@ const BACKUP_KEYS = ["hz-settings", "hz-authenti-channels", "hz-mine"];
 $("#bkSave").addEventListener("click", async () => {
   const data = {}; for (const k of BACKUP_KEYS) { try { const v = localStorage.getItem(k); if (v) data[k] = v; } catch {} }
   const r = await fetch("/winfeed/backup?d=" + encodeURIComponent(JSON.stringify({ hafeed: 1, data }))).catch(() => null);
-  toast(r && r.ok ? "הגיבוי נשמר בתיקיית המסמכים: " + (await r.text()) : "השמירה לא הצליחה");
+  toast(r && r.ok ? (window.HAFEED_WEB ? "הגיבוי ירד כקובץ: " : "הגיבוי נשמר בתיקיית המסמכים: ") + (await r.text()) : "השמירה לא הצליחה");
+});
+// The pairing code: this computer's sign-ins, for the web version (it keeps them in that browser only).
+$("#pairCopy").addEventListener("click", async () => {
+  try {
+    const j = await (await fetch("/winfeed/auth?do=export", { cache: "no-store" })).text();
+    if (j === "{}") return toast("אין כאן התחברויות להעביר");
+    await navigator.clipboard.writeText("HAFEED1." + btoa(String.fromCharCode(...new TextEncoder().encode(j))));
+    toast("הקוד הועתק. אל תשלח אותו לאף אחד");
+  } catch { toast("ההעתקה לא הצליחה"); }
 });
 $("#bkFile").addEventListener("change", async (e) => {
   const f = e.target.files[0]; if (!f) return;
@@ -3440,7 +3571,7 @@ $("#resetAll").addEventListener("click", (e) => {
   try { Object.keys(localStorage).filter((k) => k.startsWith("hz-")).forEach((k) => localStorage.removeItem(k)); } catch {}
   location.reload();
 });
-$("#setVidBig").addEventListener("click", () => { S.vidBig = S.vidBig === false; saveSettings(); buildSettings(); });
+$("#setVidBig").addEventListener("click", () => { S.vidBig = !vidBig(); saveSettings(); buildSettings(); });
 $("#setAutoplay").addEventListener("click", () => {
   S.autoplay = S.autoplay === false; saveSettings(); buildSettings();
   if (!S.autoplay) document.querySelectorAll("video").forEach((v) => { if (!v.controls) v.pause(); });
@@ -3534,7 +3665,7 @@ function wizLogin() {
   }
   const g = el("button", "google-main");
   g.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 01-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3a7.2 7.2 0 01-10.8-3.8h-4v3.1A12 12 0 0012 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 010-4.6V6.6h-4a12 12 0 000 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 001.3 6.6l4 3.1A7.2 7.2 0 0112 4.8z"/></svg>`;
-  g.append(el("span", null, "התחברות עם Google"));
+  g.append(el("span", null, WEB ? "התחברות עם קוד צימוד" : "התחברות עם Google"));
   g.addEventListener("click", async () => { await signInAll(g); wizLogin(); });
   box.append(g);
   for (const s of mine) box.append(loginRow(s, wizLogin));
@@ -3581,7 +3712,7 @@ $("#wizStatus").addEventListener("click", () => { S.status = S.status === false;
 function wizNotify() {
   const n = N(), via = $("#wizVia"), box = $("#wizNotify");
   via.replaceChildren();
-  for (const [v, label, sub] of [["off", "בלי", "אין התראות"], ["board", "בלוח", "בשקט, על הכפתור"], ["toast", "חלון", "בפינת המסך"], ["both", "שניהם", "חלון וגם בלוח"]]) {
+  for (const [v, label, sub] of (WEB ? [["off", "בלי", "אין התראות"], ["toast", "התראה", "של המכשיר"]] : [["off", "בלי", "אין התראות"], ["board", "בלוח", "בשקט, על הכפתור"], ["toast", "חלון", "בפינת המסך"], ["both", "שניהם", "חלון וגם בלוח"]])) {
     const b = el("button"); b.append(el("b", null, label), el("small", null, sub)); b.setAttribute("aria-pressed", n.via === v);
     b.addEventListener("click", () => { n.via = v; saveSettings(); if (v !== "off") checkNotify(); wizNotify(); });
     via.append(b);
@@ -3591,11 +3722,11 @@ function wizNotify() {
 }
 function wizAccent() {
   const box = $("#wizAccent"); box.replaceChildren();
-  for (const [name, hex] of [["כמו Windows", "win"], ...ACCENTS]) {
+  for (const [name, hex] of [[WEB ? "ברירת מחדל" : "כמו Windows", "win"], ...ACCENTS]) {
     const b = el("button"); b.title = name; b.setAttribute("aria-label", name);
     b.style.background = hex === "win" ? winAccent : hex;
     b.setAttribute("aria-pressed", hex === "win" ? !isHex(S.accent) : S.accent === hex);
-    if (hex === "win") b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>';
+    if (hex === "win" && !WEB) b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>';
     b.addEventListener("click", () => { S.accent = hex; saveSettings(); applyAccent(); wizAccent(); });
     box.append(b);
   }
@@ -3626,7 +3757,7 @@ $("#wizKeepItems").addEventListener("change", (e) => { S.keepItems = Math.max(0,
 // The page checks the channels the user picked (with the same adapters as the feed) and asks the provider
 // to show a Windows toast and/or a notice on the widgets button. Per channel: off / breaking / everything.
 // Fixed rule: never on Shabbat and Yom Tov (Jerusalem times). Simple rules on the main screen, the rest in Advanced.
-const NOTIFY_DEFAULTS = { via: "board", ch: null, night: true, nightFrom: "23:00", nightTo: "07:00", notOpen: true, merge: true, mergeAt: 3, only: "", never: "", ads: false };
+const NOTIFY_DEFAULTS = { via: WEB ? "toast" : "board", ch: null, night: true, nightFrom: "23:00", nightTo: "07:00", notOpen: true, merge: true, mergeAt: 3, only: "", never: "", ads: false };
 const N = () => {
   const n = (S.notify = { ...NOTIFY_DEFAULTS, ...(S.notify || {}) });
   if ("on" in n) { if (!n.on) n.via = "off"; delete n.on; } // the old separate on/off switch
@@ -3728,7 +3859,7 @@ function buildNotify() {
   const modes = list.map((s) => chOf(n, s)), brk = modes.filter((m) => m === "breaking").length, all = modes.filter((m) => m === "all").length;
   const from = (k) => (k === 1 ? "מערוץ אחד" : `מ-${k} ערוצים`);
   const what = [brk && `מבזקים ${from(brk)}`, all && `כל ההודעות ${from(all)}`].filter(Boolean).join(" ועל ");
-  const how = { board: "בשקט, על כפתור הלוח", toast: "בחלון קטן בפינת המסך", both: "בחלון בפינה וגם על כפתור הלוח" }[n.via];
+  const how = { board: "בשקט, על כפתור הלוח", toast: WEB ? "בהתראה של המכשיר" : "בחלון קטן בפינת המסך", both: "בחלון בפינה וגם על כפתור הלוח" }[n.via];
   $("#ntSumText").textContent = off ? "ההתראות כבויות. בחר למעלה איך להתריע כדי להפעיל אותן."
     : what ? `מתריע על ${what}, ${how}.` : "עוד לא נבחר ערוץ. בחר למטה על מה להתריע.";
   $("#ntSum").classList.toggle("off", off || !what);
@@ -4124,10 +4255,10 @@ async function openPicker(post) {
   if (needsLogin(src)) {
     // Authenti channels are mostly Telegram mirrors: make clear the reaction goes to Authenti, not the original.
     const where = src.via === "authenti" && src.id !== AUTHENTI_ALL ? `"${src.name}" באותנטי ניוז` : `"${src.name}"`;
-    pop.append(el("div", "pick-msg", `כדי להגיב בערוץ ${where} צריך להתחבר עם Google.`));
+    pop.append(el("div", "pick-msg", `כדי להגיב בערוץ ${where} ${WEB ? "צריך קוד צימוד מהפיד במחשב" : "צריך להתחבר עם Google"}.`));
     const b = el("button", "google", "התחברות כדי להגיב");
     b.addEventListener("click", async () => {
-      b.disabled = true; b.textContent = "התחבר בחלון, ואז סגור אותו";
+      b.disabled = true; b.textContent = window.HAFEED_WEB ? "מחכה לקוד הצימוד..." : "התחבר בחלון, ואז סגור אותו";
       const ok = await signIn(src); closePicker(); if (ok) openPicker(post);
     });
     pop.append(b);
@@ -4279,8 +4410,8 @@ async function checkVersion() {
 const nearObserver = new IntersectionObserver((entries) => {
   for (const e of entries) {
     const v = e.target;
-    if (e.isIntersecting) { if (!v.getAttribute("src")) v.src = v.dataset.src; }
-    else if (v.getAttribute("src") && (v.paused || v.muted)) { v.pause(); v.removeAttribute("src"); v.load(); }
+    if (e.isIntersecting) { if (!v.getAttribute("src") && !v._hls && !isHls(v.dataset.src)) v.src = v.dataset.src; }
+    else if ((v.getAttribute("src") || v._hls) && (v.paused || v.muted)) { v.pause(); clearVid(v); }
   }
 }, { root: $("#scroller"), rootMargin: "1600px 0px" });
 
@@ -4292,6 +4423,7 @@ const videoObserver = new IntersectionObserver((entries) => {
     const v = e.target;
     if (e.isIntersecting && e.intersectionRatio > 0.6) {
       if (!v.paused || v.controls || S.autoplay === false || sv("svVid")) continue;   // data saver: one frame only, the video on a click
+      if (!v.getAttribute("src") && !v._hls) setVid(v, v.dataset.src);   // HLS attaches here (lazy); a plain file was set by nearObserver
       v.muted = !S.autoSound || [...document.querySelectorAll("video")].some((o) => o !== v && !o.paused && !o.muted);
       v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
     } else if (!v.paused) v.pause();
@@ -4306,7 +4438,7 @@ let lbCaps = [];
 function openVideo(url) {
   pauseAll();
   const v = $("#lbVid"); $("#lbImg").hidden = true; $("#lbCap").hidden = true; $("#lbCount").textContent = "";
-  v.hidden = false; v.src = url; v.play().catch(() => {});
+  v.hidden = false; setVid(v, url); v.play().catch(() => {});
   $("#lightbox").classList.add("show", "vid"); $("#lightbox").classList.remove("multi"); $("#lbClose").focus();
 }
 function openLightbox(urls, at = 0, caps = null) {
@@ -4329,7 +4461,7 @@ function showGallery() { zoomTo(1); showCaption(); $("#lbImg").src = gallery[gal
 function step(d) { if (gallery.length < 2 || $("#lightbox").classList.contains("vid")) return; vt(() => { galleryAt = (galleryAt + d + gallery.length) % gallery.length; showGallery(); }, d, "lb"); }
 function closeLightbox() {
   $("#lightbox").classList.remove("show"); zoomTo(1);
-  const v = $("#lbVid"); if (!v.hidden) { v.pause(); v.removeAttribute("src"); v.load(); v.hidden = true; }
+  const v = $("#lbVid"); if (!v.hidden) { v.pause(); clearVid(v); v.hidden = true; }
 }
 // RTL: the "next" arrow sits on the left.
 $("#lbNext").addEventListener("click", (e) => { e.stopPropagation(); step(1); });
@@ -4658,12 +4790,12 @@ function stShow() {
   $("#stAv").replaceChildren(stRing(src ? { id: "src:" + src.id, src, name: src.name, items: [it] } : { ...g, items: [it] }, 38));
   $("#stName").textContent = src?.name || g.name;
   $("#stSub").textContent = (g.src ? "" : g.name + " · ") + waWhen(it.t);
-  const media = $("#stMedia"); media.replaceChildren();
+  const media = $("#stMedia"); { const ov = media.querySelector("video"); if (ov) clearVid(ov); } media.replaceChildren();
   const m = n.media.find((x) => x.kind === "video") || n.media.find((x) => x.kind === "image");
   const words = `${n.title} ${n.body}`.split(/\s+/).filter(Boolean).length;
   SV.dur = Math.min(45000, 15000 + Math.floor(words / 15) * 1000);
   if (m?.kind === "video") {
-    const v = el("video"); v.src = m.url; v.playsInline = true; v.autoplay = true; v.muted = S.stSound === false;
+    const v = el("video"); v.playsInline = true; v.autoplay = true; v.muted = S.stSound === false; setVid(v, m.url);
     v.addEventListener("loadedmetadata", () => { if (isFinite(v.duration)) SV && (SV.dur = Math.max(3000, v.duration * 1000)); });
     v.addEventListener("ended", () => stNext());
     media.append(v);
@@ -4705,6 +4837,7 @@ function stPrev() {
   stShow();
 }
 function stClose() {
+  { const ov = $("#stMedia").querySelector("video"); if (ov) clearVid(ov); }
   $("#stMedia").replaceChildren(); $("#stPost").replaceChildren();
   $("#stView").hidden = true; SV = null; stRefresh();
 }
@@ -4982,7 +5115,7 @@ let released = false, releaseTimer = 0;
 function releaseFeed() {
   if (!document.hidden) return;
   saveCache(tab);
-  document.querySelectorAll("#feed video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); });
+  document.querySelectorAll("#feed video").forEach((v) => { v.pause(); clearVid(v); });
   $("#feed").replaceChildren(); $("#run").replaceChildren(); $("#run").dataset.sig = "";
   stream = null; seen = new Set(); pending = []; breaking.clear(); curated.clear();
   released = true;
