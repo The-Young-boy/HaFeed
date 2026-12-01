@@ -2430,7 +2430,7 @@ function buildSubtabs() {
 }
 
 let openedAt = 0;
-function openTab(t) {
+function openTab(t, clean) {
   openedAt = Date.now();
   const was = inSaved || inGallery;
   inGallery = false;
@@ -2454,7 +2454,7 @@ function openTab(t) {
     for (const it of cached) { seen.add(keyOf(it)); frag.append(render(it)); }
     feed.append(frag);
     toEdge();
-    refreshFromTop();
+    refreshFromTop(clean);
   } else {
     skeletons();
     loadMore().then(toEdge);
@@ -2463,7 +2463,7 @@ function openTab(t) {
 }
 
 // The cache is only a placeholder: load the merged stream from the top and swap it in.
-async function refreshFromTop() {
+async function refreshFromTop(clean) {
   const st = stream; loading = true; seen = new Set();
   let items = [];
   try {
@@ -2472,8 +2472,9 @@ async function refreshFromTop() {
   if (st !== stream) return;
   if (!items.length) { setOnline(st.lanes.some((l) => l.ok)); return; }
   setOnline(true); rememberBreaking(items);
-  if (lastTouch > openedAt) {
+  if (lastTouch > openedAt && !clean) {
     // The reader already started: keep the page, offer the newer items, and let scrolling continue the stream.
+    // "clean" (a deliberate jump to newest on a hole) skips this: it rebuilds from the newest regardless.
     const shown = [...document.querySelectorAll("#feed .post[data-key]")];
     const top = shown[0]?._item?.t || 0;
     seen = new Set([...items.map(keyOf), ...shown.map((p) => p.dataset.key)]);
@@ -2611,7 +2612,7 @@ function updatePill() {
   $("#pill").classList.toggle("show", pending.length > 0 || far);
 }
 const showPill = updatePill;
-function jumpToNewest() { if (stream?.hole) return openTab(tab); flushPending(); trim(); toEdge(true); }
+function jumpToNewest() { if (stream?.hole) return openTab(tab, true); flushPending(); trim(); toEdge(true); }
 // Memory: a long scroll leaves hundreds of posts (and their images) in the page. Back at the newest edge,
 // drop all but the newest 60; the stream rewinds so scrolling down loads them again.
 function trim(keep = 60, max = 120) {
