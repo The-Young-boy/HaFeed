@@ -4915,22 +4915,32 @@ function chime() {
 // Every two minutes while the board is open: the first page of each channel that is on, and per tab the
 // count of items newer than the last time you were in it.
 const tabSeen = (t) => (S.tabSeen || (S.tabSeen = {}))[t];
-function seeTab(t) { (S.tabSeen || (S.tabSeen = {}))[t] = Date.now(); saveSettings(); const b = $(`#tabs [data-f="${CSS.escape(t)}"] .count`); if (b) b.remove(); }
+function seeTab(t) { (S.tabSeen || (S.tabSeen = {}))[t] = Date.now(); saveSettings(); recount(); }
+let countItems = [];   // the last poll of every tab's sources, kept so recount() can redo the badges without a network call
+// "All" and the categories share the same items, so a badge syncs across them: an item counts as new in a tab only
+// if no tab that shows it has been visited since it arrived. Reading a category clears those items from "All" too,
+// and reading "All" clears them from every category.
+function recount() {
+  if (!S.tabCounts) { tabCounts = {}; return showCounts(); }
+  const tabs = [...$("#tabs").children].map((b) => b.dataset.f).filter((t) => t && t !== "saved")
+    .map((t) => ({ t, ids: new Set(tabSources(t).map((s) => s.id)), seen: tabSeen(t) || 0 }));
+  const seenAt = (it) => Math.max(0, ...tabs.filter((x) => x.ids.has(it.src)).map((x) => x.seen));
+  tabCounts = {};
+  for (const { t, ids, seen } of tabs) {
+    if (!seen || (t === tab.split("|")[0] && !inSaved)) continue;   // the tab you are in, and never-visited tabs, show no badge
+    tabCounts[t] = countItems.filter((it) => ids.has(it.src) && it.t > seenAt(it)).length;
+  }
+  showCounts();
+}
 async function countTabs() {
   if (!S.tabCounts) { tabCounts = {}; return showCounts(); }
   if (document.hidden || $("#tabs").hidden) return;
   const lists = await Promise.all(enabled().map((s) => newest(s).then((r) => r.items.filter(visible), () => [])));
-  const all = lists.flat();
-  tabCounts = {};
-  for (const b of $("#tabs").children) {
-    const t = b.dataset.f;
-    if (!t || t === "saved" || (t === tab.split("|")[0] && !inSaved)) continue;
-    if (!tabSeen(t)) { (S.tabSeen || (S.tabSeen = {}))[t] = Date.now(); continue; }
-    const ids = new Set(tabSources(t).map((s) => s.id));
-    tabCounts[t] = all.filter((it) => ids.has(it.src) && it.t > tabSeen(t)).length;
-  }
+  countItems = lists.flat();
+  // Seed a never-visited tab to "now" so it does not show the whole backlog the first time.
+  for (const b of $("#tabs").children) { const t = b.dataset.f; if (t && t !== "saved" && !tabSeen(t)) (S.tabSeen || (S.tabSeen = {}))[t] = Date.now(); }
   saveSettings();
-  showCounts();
+  recount();
 }
 function showCounts() {
   for (const b of $("#tabs").children) {
