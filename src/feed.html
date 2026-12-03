@@ -3283,6 +3283,9 @@ async function showWhatsNew() {
 //          { set: "key", on: value }  -> a setting switch (S[key] === on)
 // Keep ~1-4 short items per release, newest first. The newest entry's version is what marks the box seen.
 const WHATSNEW = [
+  { ver: "0.3.131", items: [
+    { title: "תוקנה כפילות של ידיעות", note: "ידיעה שהופיעה פעמיים אחרי רענון חזרה להופיע פעם אחת" },
+  ] },
   { ver: "0.3.128", items: [
     { title: "מקור חדש: כל רגע - רגעים", note: "פוסטים קצרים עם תמונה או וידאו. לחיצה על ההפעלה מוסיפה אותו לפיד", apply: { src: "koremoments" } },
   ] },
@@ -4529,6 +4532,15 @@ function showAlso(post) {
   const actions = post.querySelector(".actions");
   actions ? actions.before(line) : post.querySelector(".col")?.append(line);
 }
+// An async race (a late channel placed while the stream also loads, a double refresh) can render the same item
+// twice. The feed never shows one key twice: keep the first in the page, drop the rest. Runs before the merge.
+function dedupExact() {
+  if (inSaved || inGallery) return;
+  const by = new Set();
+  for (const p of document.querySelectorAll("#feed > .post[data-key]")) {
+    if (by.has(p.dataset.key)) p.remove(); else by.add(p.dataset.key);
+  }
+}
 function mergeDups() {
   if (S.noMerge || inSaved || inGallery) return;
   const posts = [...document.querySelectorAll("#feed > .post[data-key]")].filter((p) => p._item).slice(0, 200);
@@ -4546,7 +4558,7 @@ function mergeDups() {
   }
 }
 let mergeQueued = false;
-new MutationObserver(() => { if (!mergeQueued) { mergeQueued = true; setTimeout(() => { mergeQueued = false; mergeDups(); }, 50); } }).observe($("#feed"), { childList: true });
+new MutationObserver(() => { if (!mergeQueued) { mergeQueued = true; setTimeout(() => { mergeQueued = false; dedupExact(); mergeDups(); }, 50); } }).observe($("#feed"), { childList: true });
 
 // ---------- the pictures of a tab ----------
 // The button at the top: the pictures of the items in the tab, in a grid, and more as you scroll (the
