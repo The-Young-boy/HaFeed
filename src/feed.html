@@ -877,6 +877,55 @@ button:active:not(:disabled) { scale: .97; }
   opacity: 0; translate: 0 -4px; height: 0; padding-block: 0; margin-block: 0; overflow: clip;
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+/* ===== חנוכה: חנוכיה בלוגו + סביבון ===== */
+.hzmen{position:relative;height:32px;display:inline-flex;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hzmen[hidden]{display:none}
+.hzmen svg{height:32px;width:auto;display:block;overflow:visible}
+.hzmen .m-body{fill:#d8a32b}
+.hzmen .m-cup{fill:#caa03a}
+.hzmen .m-candle{fill:#f4ecd8;stroke:#cdb98a;stroke-width:.5}
+.hzmen .m-flame{transform-box:fill-box;transform-origin:center bottom;animation:hzmen-flk 1.7s ease-in-out infinite}
+.hzmen .m-flame .m-glow{fill:#ffb028;opacity:.5}
+.hzmen .m-flame .m-hot{fill:#ffcf4a}
+.hzmen .m-flame .m-core{fill:#fff6d8}
+@keyframes hzmen-flk{0%,100%{transform:scaleY(1) scaleX(1) translateY(0);opacity:1}25%{transform:scaleY(1.14) scaleX(.9) translateY(-.3px);opacity:.88}45%{transform:scaleY(.9) scaleX(1.08);opacity:1}65%{transform:scaleY(1.08) scaleX(.95) translateY(-.2px);opacity:.94}82%{transform:scaleY(.96) scaleX(1.03);opacity:1}}
+.hzmen.pop svg{animation:hzmen-pop .5s ease}
+@keyframes hzmen-pop{0%{transform:scale(1)}35%{transform:scale(1.16) rotate(-3deg)}70%{transform:scale(.97)}100%{transform:scale(1)}}
+.hzdreidel{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:rgba(6,9,13,.82);font-family:"Segoe UI",system-ui,sans-serif}
+.hzdreidel .dz-scene{perspective:1500px;perspective-origin:50% 46%;display:flex;flex-direction:column;align-items:center}
+.hzdreidel .dz-cam{transform:rotateX(14deg);transform-style:preserve-3d}
+.hzdreidel .dz-fall{transform-style:preserve-3d;transform-origin:50% 50%}
+.hzdreidel .dz-wob{transform-style:preserve-3d}
+.hzdreidel .dz-dyn{transform-style:preserve-3d;cursor:pointer;will-change:transform}
+.hzdreidel .dz-body,.hzdreidel .dz-handle{position:relative;transform-style:preserve-3d}
+.hzdreidel .dz-f,.hzdreidel .dz-pyr,.hzdreidel .dz-cap,.hzdreidel .dz-hf{position:absolute;left:50%;top:50%}
+.hzdreidel .dz-cap{width:120px;height:120px;margin-left:-60px;margin-top:-60px;transform:translateY(-59px) rotateX(90deg);background:linear-gradient(135deg,#f3e3a8,#d3b669);box-shadow:inset 0 0 0 2px rgba(0,0,0,.14)}
+.hzdreidel .dz-f{width:120px;height:118px;margin-left:-60px;margin-top:-59px;background:linear-gradient(160deg,#fbeec2,#e7cf8c);box-shadow:inset 0 2px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.hzdreidel .dz-f::before{content:"";position:absolute;inset:0;transform:scale(.86);background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.32) 0 25px,rgba(255,255,255,0) 27px),radial-gradient(rgba(255,255,255,.2) 2px,rgba(255,255,255,0) 2.7px) 2px 2px/18px 18px,var(--dzc);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.hzdreidel .dz-f span{position:relative;z-index:1;font-size:72px;font-weight:800;color:#fff;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.4),0 0 2px rgba(0,0,0,.3)}
+.hzdreidel .dz-f1{--dzc:linear-gradient(158deg,#5ea0f7,#2f7ff0 55%,#255fbe);transform:translateZ(60px)}
+.hzdreidel .dz-f2{--dzc:linear-gradient(158deg,#45d58d,#18b36b 55%,#118a52);transform:rotateY(90deg) translateZ(60px)}
+.hzdreidel .dz-f3{--dzc:linear-gradient(158deg,#ff6a79,#ef3e52 55%,#cc2d40);transform:rotateY(180deg) translateZ(60px)}
+.hzdreidel .dz-f4{--dzc:linear-gradient(158deg,#ffc555,#f5a31d 55%,#d48813);transform:rotateY(270deg) translateZ(60px)}
+.hzdreidel .dz-pyr{width:120px;height:76px;margin-left:-60px;margin-top:0;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;background:linear-gradient(160deg,#fbeec2,#e7cf8c)}
+.hzdreidel .dz-pyr::before{content:"";position:absolute;inset:0;transform:scale(.84);transform-origin:50% 38%;clip-path:polygon(0 0,100% 0,50% 100%);background:radial-gradient(rgba(255,255,255,.2) 2px,rgba(255,255,255,0) 2.7px) 2px 2px/18px 18px,var(--dzc);box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.hzdreidel .dz-p1{--dzc:linear-gradient(158deg,#5ea0f7,#2f7ff0 55%,#255fbe);transform:rotateY(0deg) translateZ(60px) translateY(59px) rotateX(-52.4deg)}
+.hzdreidel .dz-p2{--dzc:linear-gradient(158deg,#45d58d,#18b36b 55%,#118a52);transform:rotateY(90deg) translateZ(60px) translateY(59px) rotateX(-52.4deg)}
+.hzdreidel .dz-p3{--dzc:linear-gradient(158deg,#ff6a79,#ef3e52 55%,#cc2d40);transform:rotateY(180deg) translateZ(60px) translateY(59px) rotateX(-52.4deg)}
+.hzdreidel .dz-p4{--dzc:linear-gradient(158deg,#ffc555,#f5a31d 55%,#d48813);transform:rotateY(270deg) translateZ(60px) translateY(59px) rotateX(-52.4deg)}
+.hzdreidel .dz-hf{width:22px;height:40px;margin-left:-11px;margin-top:-20px;background:linear-gradient(180deg,#f5db7e,#d4ac3e 65%,#ad8428);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(0,0,0,.2);border-radius:7px 7px 3px 3px}
+.hzdreidel .dz-h1{transform:translateY(-79px) translateZ(11px)}
+.hzdreidel .dz-h2{transform:translateY(-79px) rotateY(90deg) translateZ(11px)}
+.hzdreidel .dz-h3{transform:translateY(-79px) rotateY(180deg) translateZ(11px)}
+.hzdreidel .dz-h4{transform:translateY(-79px) rotateY(270deg) translateZ(11px)}
+.hzdreidel .dz-shadow{width:150px;height:28px;margin-top:120px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),transparent 72%)}
+.hzdreidel .dz-card{display:flex;flex-direction:column;align-items:center;gap:14px}
+.hzdreidel .dz-ttl{font-size:30px;font-weight:800;letter-spacing:-.3px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.hzdreidel .dz-go{background:var(--accent,#4fa8e8);color:#fff;border:0;border-radius:999px;padding:12px 24px;font:700 17px "Segoe UI",system-ui,sans-serif;cursor:pointer;display:inline-flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.hzdreidel .dz-go svg{width:20px;height:20px;fill:currentColor}
+.hzdreidel .dz-hint{position:absolute;bottom:18px;inset-inline:0;text-align:center;color:#aab3bd;font-size:13px}
+.hz-toast{position:fixed;z-index:10001;background:rgba(0,0,0,.8);color:#fff;padding:8px 14px;border-radius:999px;font:500 13px "Segoe UI",system-ui,sans-serif;left:50%;transform:translateX(-50%);bottom:40px}
+@media (prefers-reduced-motion:reduce){.hzmen .m-flame,.hzmen.pop svg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1280,6 +1329,7 @@ const ICON = {
   camera: "M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
   film: "M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4h-4z",
   cam: "M3 6.5A2.5 2.5 0 015.5 4h9A2.5 2.5 0 0117 6.5v.9l3.4-2A1 1 0 0122 6.3v11.4a1 1 0 01-1.6.9L17 16.6v.9a2.5 2.5 0 01-2.5 2.5h-9A2.5 2.5 0 013 17.5z",
+  copyText: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
 };
 
 // ---------- sources ----------
@@ -2046,6 +2096,17 @@ function muteMenu(actions, src, it, anchor) {
   const save = item("bookmark", isSaved(it) ? "הסרה מהשמורים" : "שמירה לאחר כך");
   save.addEventListener("click", () => { fadeOut(m); toast(toggleSaved(it) ? "נשמר. כל השמורים בכפתור {bookmark} למעלה" : "הוסר מהשמורים"); });
   m.append(save);
+  // העתקת טקסט הידיעה: כותרת + גוף + קישור למקור, מוכן להדבקה בהודעה
+  const copyTxt = item("copyText", "העתקת הטקסט");
+  copyTxt.addEventListener("click", () => {
+    fadeOut(m);
+    const nn = norm(it), parts = [];
+    if (nn.title) parts.push(String(nn.title).trim());
+    if (nn.body) parts.push(String(nn.body).trim());
+    parts.push(linkOf(it));
+    navigator.clipboard.writeText(parts.join("\n\n")).then(() => toast("הטקסט הועתק"), () => toast("ההעתקה לא הצליחה"));
+  });
+  m.append(copyTxt);
   // Download: each picture, video or audio file of the post into the Downloads folder (the provider downloads it).
   const files = norm(it).media.filter((x) => /^https:/.test(x.url) && !privateMedia(x.url) && !isHls(x.url));
   const WHAT = { image: "התמונה", video: "הסרטון", audio: "השמע" };
@@ -3283,6 +3344,9 @@ async function showWhatsNew() {
 //          { set: "key", on: value }  -> a setting switch (S[key] === on)
 // Keep ~1-4 short items per release, newest first. The newest entry's version is what marks the box seen.
 const WHATSNEW = [
+  { ver: "0.3.132", items: [
+    { title: "העתקת הטקסט של ידיעה", note: "בתפריט ⋯ של כל ידיעה: מעתיק את הכותרת, הטקסט והקישור, מוכן להדבקה בהודעה או בוואטסאפ" },
+  ] },
   { ver: "0.3.131", items: [
     { title: "תוקנה כפילות של ידיעות", note: "ידיעה שהופיעה פעמיים אחרי רענון חזרה להופיע פעם אחת" },
   ] },
@@ -5177,6 +5241,91 @@ requestAnimationFrame(() => setTimeout(() => {
   openTab(S.tab);
   if (!S.setup) openWizard(S.wizStep || 0);
 }, 0));
+</script>
+<script>
+// ===== חנוכה: חנוכיה בלוגו + סביבון (איסטר אג) =====
+(function(){
+  const XS = [17,34,51,68,102,119,136,153], SHAM = 85;
+  const RIGHT = [...XS].sort((a,b)=>b-a);
+  const SHARE_URL = "https://github.com/The-Young-boy/HaFeed";
+  // זמני הדלקה בירושלים (hebcal). נר ראשון מופיע כבר מתחילת ערב החנוכה; נר שני והלאה מתחלפים בשקיעה.
+  const LIGHTS = ["2026-12-04T00:00:00+02:00","2026-12-05T17:14:00+02:00","2026-12-06T16:54:00+02:00","2026-12-07T16:54:00+02:00","2026-12-08T16:54:00+02:00","2026-12-09T16:54:00+02:00","2026-12-10T16:54:00+02:00","2026-12-11T15:55:00+02:00"].map(s=>Date.parse(s));
+  const END = Date.parse("2026-12-12T23:59:00+02:00");
+  function litCount(now){ if (now > END) return 0; let n=0; for (const t of LIGHTS) if (now>=t) n++; return n; }
+
+  function flame(x,y){ const d=(Math.random()*2.2).toFixed(2), dur=(1.3+Math.random()*1.1).toFixed(2);
+    return '<g class="m-flame" style="animation-delay:-'+d+'s;animation-duration:'+dur+'s"><ellipse class="m-glow" cx="'+x+'" cy="'+y+'" rx="6" ry="9"/><path class="m-hot" d="M'+x+' '+(y-13)+' c-4 3 -4.5 8 0 12 c4.5 -4 4 -9 0 -12 z"/><path class="m-core" d="M'+x+' '+(y-8)+' c-2.2 1.6 -2.4 4.6 0 6.8 c2.4 -2.2 2.2 -5.2 0 -6.8 z"/></g>'; }
+  function menorahSVG(lit){ lit=Math.max(0,Math.min(8,lit)); const set=new Set(RIGHT.slice(0,lit));
+    let s='<svg viewBox="0 -6 170 86" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="חנוכיה">';
+    s+='<rect class="m-body" x="83" y="40" width="4" height="22" rx="2"/><rect class="m-body" x="68" y="66" width="34" height="6" rx="3"/><rect class="m-body" x="74" y="61" width="22" height="6" rx="3"/><rect class="m-body" x="15" y="37" width="140" height="5" rx="2.5"/>';
+    for (const x of XS){ s+='<rect class="m-body" x="'+(x-1.5)+'" y="30" width="3" height="10"/><rect class="m-cup" x="'+(x-5)+'" y="27" width="10" height="5" rx="2"/><rect class="m-candle" x="'+(x-2.5)+'" y="16" width="5" height="12" rx="1.5"/>'; if (set.has(x)) s+=flame(x,16); }
+    s+='<rect class="m-cup" x="'+(SHAM-5)+'" y="20" width="10" height="5" rx="2"/><rect class="m-candle" x="'+(SHAM-2.5)+'" y="7" width="5" height="14" rx="1.5"/>'; if (lit>=1) s+=flame(SHAM,7);
+    return s+'</svg>'; }
+
+  const h1 = document.querySelector(".brand h1");
+  if (!h1 || !h1.parentNode) return;
+  const host = document.createElement("span");
+  host.className = "hzmen"; host.setAttribute("role","button"); host.tabIndex = 0;
+  host.setAttribute("aria-label","חנוכה שמח - לחצו לסביבון"); host.hidden = true;
+  h1.parentNode.insertBefore(host, h1.nextSibling);
+  function update(){ const lit=litCount(Date.now()); if (lit<1){ host.hidden=true; host.innerHTML=""; return; } host.hidden=false; host.innerHTML=menorahSVG(lit); }
+  update(); setInterval(update, 60000);
+  host.addEventListener("click", openDreidel);
+  host.addEventListener("keydown", function(e){ if (e.key==="Enter"||e.key===" "){ e.preventDefault(); openDreidel(); } });
+
+  const DREIDEL_HTML = '<div class="dz-scene"><div class="dz-cam"><div class="dz-fall"><div class="dz-wob"><div class="dz-dyn"><div class="dz-body"><div class="dz-cap"></div><div class="dz-f dz-f1"><span>נ</span></div><div class="dz-f dz-f2"><span>ש</span></div><div class="dz-f dz-f3"><span>ה</span></div><div class="dz-f dz-f4"><span>ג</span></div><div class="dz-pyr dz-p1"></div><div class="dz-pyr dz-p2"></div><div class="dz-pyr dz-p3"></div><div class="dz-pyr dz-p4"></div></div><div class="dz-handle"><div class="dz-hf dz-h1"></div><div class="dz-hf dz-h2"></div><div class="dz-hf dz-h3"></div><div class="dz-hf dz-h4"></div></div></div></div></div></div><div class="dz-shadow"></div></div><div class="dz-card"><div class="dz-ttl">חנוכה שמח</div><button class="dz-go" type="button">שתפו את הפיד <svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.3 1.1l-6.1-3.2a3 3 0 0 0 0-1.8l6.1-3.2A3 3 0 1 0 15 6l-6.1 3.2a3 3 0 1 0 0 5.6L15 18a3 3 0 1 0 3-2z"/></svg></button></div><div class="dz-hint">לחיצה על הסביבון זורקת אותו מחדש</div>';
+
+  let open = false;
+  function openDreidel(){
+    if (open) return; open = true;
+    host.classList.add("pop"); setTimeout(function(){ host.classList.remove("pop"); }, 520);
+    const egg = document.createElement("div"); egg.className = "hzdreidel"; egg.innerHTML = DREIDEL_HTML;
+    document.body.appendChild(egg);
+    const fall=egg.querySelector(".dz-fall"), wob=egg.querySelector(".dz-wob"), dyn=egg.querySelector(".dz-dyn"), shadow=egg.querySelector(".dz-shadow");
+    const FACES=[["f1",0],["f2",90],["f3",180],["f4",270],["p1",0],["p2",90],["p3",180],["p4",270]].map(function(a){ return {el:egg.querySelector(".dz-"+a[0]), a:a[1], pyr:a[0][0]==="p"}; });
+    const THROW=1500,DECEL=330,FALL_AT=150,WOB_SPD=2.6,WOB_MIN=2,WOB_MAX=16,FALL_TO=87,FALL_DUR=0.62;
+    const SPIN_END=(THROW-FALL_AT)/DECEL, T_STOP=THROW/DECEL;
+    let ry0=Math.random()*360, phase0=Math.random()*6.283, tThrow=0, raf=0;
+    let ry=ry0, phase=phase0, wobA=WOB_MIN, fallDir=0, fallAng=0, fellSet=false;
+    function render(){
+      fall.style.transform = fallAng ? "rotateY("+fallDir.toFixed(1)+"deg) rotateX("+fallAng.toFixed(2)+"deg) rotateY("+(-fallDir).toFixed(1)+"deg)" : "";
+      wob.style.transform = "rotateZ("+(wobA*Math.sin(phase)).toFixed(2)+"deg) rotateX("+(wobA*Math.cos(phase)).toFixed(2)+"deg)";
+      dyn.style.transform = "rotateY("+ry.toFixed(2)+"deg)";
+      for (const f of FACES){ const c=Math.cos((ry+f.a)*Math.PI/180); f.el.style.filter="brightness("+((f.pyr?0.8:0.86)+0.22*c).toFixed(3)+")"; }
+      const fp=fallAng/FALL_TO; shadow.style.transform="scale("+(1+0.5*fp).toFixed(3)+")"; shadow.style.opacity=(0.55-0.15*fp).toFixed(3);
+    }
+    function frame(now){
+      const t=(now-tThrow)/1000, tc=Math.min(t,T_STOP), speed=Math.max(0,THROW-DECEL*t);
+      ry=ry0+(THROW*tc-0.5*DECEL*tc*tc); phase=phase0+WOB_SPD*Math.min(t,SPIN_END+FALL_DUR);
+      if (t<SPIN_END){ const slow=1-speed/THROW; wobA=WOB_MIN+(WOB_MAX-WOB_MIN)*slow*slow; fallAng=0; fellSet=false; }
+      else { if(!fellSet){ fallDir=(Math.random()<0.5?90:270)+(Math.random()*24-12); fellSet=true; } const p=Math.min(1,(t-SPIN_END)/FALL_DUR); fallAng=FALL_TO*p*p; wobA=WOB_MIN*(1-p); }
+      render(); raf=(t<SPIN_END+FALL_DUR)?requestAnimationFrame(frame):0;
+    }
+    function spinIt(){ ry0=ry; phase0=phase; tThrow=performance.now(); fellSet=false; fallAng=0; cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); }
+    render(); spinIt();
+    function close(){ if(!open) return; open=false; cancelAnimationFrame(raf); egg.remove(); document.removeEventListener("keydown", onKey); }
+    function onKey(e){ if (e.key==="Escape") close(); }
+    dyn.addEventListener("click", function(e){ e.stopPropagation(); spinIt(); });
+    egg.querySelector(".dz-go").addEventListener("click", function(e){ e.stopPropagation(); share(); });
+    egg.addEventListener("click", function(e){ if (!e.target.closest(".dz-dyn") && !e.target.closest(".dz-card")) close(); });
+    document.addEventListener("keydown", onKey);
+  }
+
+  function toast(msg){ const t=document.createElement("div"); t.className="hz-toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 2400); }
+  function copyText(txt){
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt);
+    return new Promise(function(res,rej){ try{ const ta=document.createElement("textarea"); ta.value=txt; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.top="-1000px"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,txt.length); const ok=document.execCommand("copy"); ta.remove(); ok?res():rej(); }catch(e){ rej(e); } });
+  }
+  function copyShare(){ copyText(SHARE_URL).then(function(){ toast("הקישור הועתק - שתפו בכל מקום"); }, function(){ toast("ההעתקה לא הצליחה"); }); }
+  function share(){
+    // בווב (טלפון): חלון שיתוף מערכת; בחלונות (הלוח): העתקת הקישור, שעובד אמין ב-WebView
+    if (window.HAFEED_WEB && navigator.share){
+      navigator.share({ title:"הפיד", text:"הפיד - חדשות ועדכונים חרדיים, בפיד אחד מסודר", url:SHARE_URL }).catch(function(){ copyShare(); });
+      return;
+    }
+    copyShare();
+  }
+})();
 </script>
 </body>
 </html>
