@@ -226,15 +226,58 @@ a:hover { text-decoration: underline; }
 .media.auto:not(.playing) .vmute { display: grid; }
 .media.playing .vbadge { display: none; }
 
+/* our own video controls (replace the browser's), over the dark video so colors are fixed white + accent */
+.vctl { position: absolute; inset-inline: 0; bottom: 0; z-index: 4; padding: 30px 12px 11px; background: linear-gradient(transparent, rgba(0,0,0,.74)); opacity: 1; transition: opacity .25s; }
+.vctl.hide { opacity: 0; pointer-events: none; cursor: none; }
+.vc-bar { direction: ltr; height: 5px; border-radius: 999px; background: rgba(255,255,255,.28); position: relative; cursor: pointer; margin-bottom: 9px; touch-action: none; }
+.vc-bar .fill { position: absolute; inset-block: 0; left: 0; width: 0; background: var(--accent); border-radius: 999px; pointer-events: none; }
+.vc-bar .knob { position: absolute; top: 50%; left: 0; width: 13px; height: 13px; border-radius: 50%; background: #fff; transform: translate(-50%,-50%); box-shadow: 0 1px 4px rgba(0,0,0,.45); pointer-events: none; transition: scale .12s; }
+.vc-bar:hover .knob, .vc-bar.grab .knob { scale: 1.25; }
+.vc-bar:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.vc-row { display: flex; align-items: center; gap: 15px; color: #fff; }
+.vc-row button { color: #fff; display: grid; place-items: center; }
+.vc-row button svg { width: 21px; height: 21px; }
+.vc-play svg { width: 25px; height: 25px; }
+.vc-time { font-size: 12.5px; color: #e4e4e6; font-variant-numeric: tabular-nums; }
+.vc-sp { flex: 1; }
+.vc-rate { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-s); background: rgba(255,255,255,.16); min-width: 36px; }
+.vc-rate:hover { background: rgba(255,255,255,.28); }
+.vc-ratemenu { position: absolute; bottom: 54px; inset-inline-end: 12px; z-index: 5; background: rgba(18,18,20,.97); border: 1px solid rgba(255,255,255,.14); border-radius: 10px; padding: 5px; display: flex; flex-direction: column; gap: 2px; min-width: 90px; max-height: 210px; overflow-y: auto; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.vc-ratemenu button { color: #d7d7da; font-size: 13px; padding: 6px 10px; border-radius: 6px; text-align: center; }
+.vc-ratemenu button:hover { background: rgba(255,255,255,.1); }
+.vc-ratemenu button[aria-pressed="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+
 .audio {
   margin-top: 12px; display: flex; align-items: center; gap: 12px;
-  padding: 10px 14px; border: 1px solid var(--line); border-radius: 16px;
+  padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised);
 }
-.audio button { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
-.audio button svg { width: 16px; height: 16px; }
-.audio .track { flex: 1; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden; cursor: pointer; }
-.audio .track i { display: block; height: 100%; width: 0; background: var(--accent); }
-.audio span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 38px; text-align: center; }
+.audio > button { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; flex: none; transition: scale .12s; }
+.audio > button:hover { scale: 1.06; }
+.audio > button svg { width: 17px; height: 17px; }
+/* waveform like a voice message: bars run left-to-right, the played part is accent. The shape is stable per clip. */
+.audio .wave { direction: ltr; flex: 1; display: flex; align-items: center; gap: 2px; height: 30px; cursor: pointer; touch-action: none; }
+.audio .wave b { flex: 1 1 2px; min-width: 0; height: 30%; border-radius: 999px; background: var(--line); transition: background .12s; }
+.audio .wave b.on { background: var(--accent); }
+.audio .wave:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.audio .rwrap { position: relative; flex: none; }
+.audio .rate { font-size: 12.5px; font-weight: 600; padding: 5px 9px; border-radius: var(--radius-s); background: var(--accent-soft); color: var(--accent); min-width: 42px; }
+.audio .rate:hover { background: var(--accent); color: var(--on-accent); }
+.audio .ratemenu { position: absolute; bottom: calc(100% + 6px); inset-inline-end: 0; z-index: 5; background: var(--bg-raised); border: 1px solid var(--line); border-radius: 10px; padding: 5px; display: flex; flex-direction: column; gap: 2px; min-width: 84px; max-height: 210px; overflow-y: auto; box-shadow: var(--shadow-drag); }
+.audio .ratemenu button { color: var(--text); font-size: 13px; padding: 6px 10px; border-radius: 6px; text-align: center; }
+.audio .ratemenu button:hover { background: var(--bg-hover); }
+.audio .ratemenu button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.audio .tm { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 74px; text-align: center; flex: none; }
+.rchips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.rchip { display: inline-flex; align-items: center; gap: 2px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; font-variant-numeric: tabular-nums; }
+.rchip:has(button) { padding-inline-end: 5px; }
+.rchip button { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+.rchip button:hover { background: var(--accent-soft); color: var(--accent); }
+.rchip button svg { width: 13px; height: 13px; }
+.row.col { flex-direction: column; align-items: stretch; gap: 10px; }
+.row.col > span { flex: none; }
+.rateseg { display: flex; flex-wrap: wrap; gap: 6px; }
+.rateseg button { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rateseg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
 
 /* ---------- engagement row ---------- */
 .actions { display: flex; align-items: center; gap: 4px; margin-top: 10px; flex-wrap: wrap; }
@@ -1078,6 +1121,7 @@ button:active:not(:disabled) { scale: .97; }
       <div class="row"><span>ניגון אוטומטי של סרטונים<small>סרטון מתנגן כשהוא על המסך</small></span><button class="switch" role="switch" id="setAutoplay" aria-label="ניגון אוטומטי של סרטונים"></button></div>
       <div class="row sub" id="setSoundRow"><span>עם קול<small>בלי לחיצה. כבוי: הסרטון מתנגן מושתק</small></span><button class="switch" role="switch" id="setSound" aria-label="קול בניגון האוטומטי"></button></div>
       <div class="row"><span>סרטון בחלון גדול<small>לחיצה על סרטון פותחת אותו בחלון גדול, כמו תמונה. כבוי: הסרטון מתנגן בתוך ההודעה. ברירת המחדל: דלוק רק בתצוגה צפופה</small></span><button class="switch" role="switch" id="setVidBig" aria-label="סרטון בחלון גדול"></button></div>
+      <div class="row col"><span>מהירות ברירת מחדל<small>מהירות הניגון של סרטונים. חלה מרגע שלוחצים לקול, לא בתצוגה המקדימה</small></span><div class="rateseg" id="setVidRate"></div></div>
       <div class="row"><span>מספר חדשות בלשוניות<small>כמה ידיעות חדשות הגיעו לכל לשונית מאז שהיית בה</small></span><button class="switch" role="switch" id="setTabCounts" aria-label="מספר חדשות בלשוניות"></button></div>
     </section>
     <section data-t="advanced">
@@ -1113,6 +1157,12 @@ button:active:not(:disabled) { scale: .97; }
         <button data-v="load"><b>טעינה עד אליה</b><small>עד 10 עמודים</small></button>
       </div>
       <div class="hint">כשההודעה המצוטטת עוד לא נטענה בפיד. כשהיא כבר בפיד, הפיד גולל אליה. ב"טעינה עד אליה", הודעה ישנה יותר נפתחת במקום.</div>
+    </section>
+    <section data-t="advanced">
+      <h3>מהירויות ניגון</h3>
+      <div id="setRates" class="rchips"></div>
+      <div class="cut-add"><input id="rateNew" type="number" min="0.25" max="5" step="0.05" inputmode="decimal" placeholder="מהירות חדשה, למשל 1.75" aria-label="מהירות חדשה"><button class="chip" id="rateAdd">הוספה</button></div>
+      <div class="hint">המהירויות שיופיעו בבורר "מהירות ברירת מחדל" ובפקדי הסרטונים והשמע. "רגיל" תמיד נשאר.</div>
     </section>
     <section data-t="advanced">
       <h3>מילים מודגשות</h3>
@@ -1275,7 +1325,7 @@ button:active:not(:disabled) { scale: .97; }
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
   <button id="lbClose" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.6 12L4.3 5.7l1.4-1.4 6.3 6.3 6.3-6.3 1.4 1.4-6.3 6.3 6.3 6.3-1.4 1.4-6.3-6.3-6.3 6.3-1.4-1.4 6.3-6.3z"/></svg></button>
   <img id="lbImg" alt="">
-  <video id="lbVid" controls playsinline hidden></video>
+  <video id="lbVid" playsinline hidden></video>
   <button class="nav prev" id="lbPrev" aria-label="הקודמת"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 5.6L10 4.2 17.8 12 10 19.8l-1.4-1.4L15 12z"/></svg></button>
   <button class="nav next" id="lbNext" aria-label="הבאה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.4 5.6L14 4.2 6.2 12l7.8 7.8 1.4-1.4L9 12z"/></svg></button>
   <span class="count" id="lbCount"></span>
@@ -1330,6 +1380,9 @@ const ICON = {
   film: "M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V4h-4z",
   cam: "M3 6.5A2.5 2.5 0 015.5 4h9A2.5 2.5 0 0117 6.5v.9l3.4-2A1 1 0 0122 6.3v11.4a1 1 0 01-1.6.9L17 16.6v.9a2.5 2.5 0 01-2.5 2.5h-9A2.5 2.5 0 013 17.5z",
   copyText: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+  maximize: "M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z",
+  minimize: "M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z",
+  close: "M10.6 12L4.3 5.7l1.4-1.4 6.3 6.3 6.3-6.3 1.4 1.4-6.3 6.3 6.3 6.3-1.4 1.4-6.3-6.3-6.3 6.3-1.4-1.4 6.3-6.3z",
 };
 
 // ---------- sources ----------
@@ -1966,6 +2019,70 @@ function clearVid(v) {
   if (v._hls) { try { v._hls.destroy(); } catch {} v._hls = null; }
   v.removeAttribute("src"); v.load();
 }
+// Our own video controls, over the video, instead of the browser's. host = the element that goes fullscreen and holds the bar
+// (the .media box in the feed, #lightbox in the big window). One bar per <video>; destroy() tears it down.
+const DEFAULT_RATES = [1, 1.25, 1.5, 2];
+const rateLabel = (r) => r === 1 ? "רגיל" : r + "×";
+// playback speeds for the pickers; the user edits the list in advanced settings, 1 ("רגיל") is always kept
+const rates = () => [...new Set([1, ...((Array.isArray(S.rates) && S.rates.length ? S.rates : DEFAULT_RATES).filter((x) => x > 0 && x <= 5))])].sort((a, b) => a - b);
+function attachControls(v, host) {
+  if (v._ctl) return v._ctl;
+  const wrap = el("div", "vctl");
+  const bar = el("div", "vc-bar"); const fill = el("i", "fill"); const knob = el("i", "knob"); bar.append(fill, knob);
+  bar.setAttribute("role", "slider"); bar.setAttribute("aria-label", "מיקום בסרטון"); bar.tabIndex = 0;
+  const row = el("div", "vc-row");
+  const play = el("button", "vc-play"); play.setAttribute("aria-label", "ניגון או השהיה");
+  const time = el("span", "vc-time");
+  const rate = el("button", "vc-rate"); rate.setAttribute("aria-label", "מהירות הניגון"); rate.setAttribute("aria-haspopup", "true");
+  const mute = el("button", "vc-mute"); mute.setAttribute("aria-label", "קול");
+  const full = el("button", "vc-full"); full.innerHTML = svg(ICON.maximize); full.setAttribute("aria-label", "מסך מלא");
+  row.append(play, time, el("span", "vc-sp"), rate, mute, full);
+  const menu = el("div", "vc-ratemenu"); menu.hidden = true;
+  const rbtns = rates().map((val) => { const b = el("button", null, rateLabel(val)); b.dataset.v = val; b.setAttribute("role", "menuitemradio"); menu.append(b); return b; });
+  wrap.append(bar, row, menu); host.append(wrap);
+
+  const syncPlay = () => play.innerHTML = svg(v.paused ? ICON.play : ICON.pause);
+  const syncMute = () => mute.innerHTML = svg(v.muted ? ICON.muted : ICON.sound);
+  const syncRate = () => { rate.textContent = rateLabel(v.playbackRate); rbtns.forEach((b) => b.setAttribute("aria-pressed", +b.dataset.v === v.playbackRate)); };
+  const syncBar = () => {
+    const d = v.duration;
+    if (!isFinite(d) || !d) { time.textContent = clock(v.currentTime); fill.style.width = "0"; return; }  // live/HLS: no seek position
+    const p = Math.min(1, v.currentTime / d) * 100;
+    fill.style.width = knob.style.left = p + "%";
+    time.textContent = clock(v.currentTime) + " / " + clock(d);
+  };
+  syncPlay(); syncMute(); syncRate(); syncBar();
+
+  // auto-hide while playing; any pointer move brings it back
+  let t; const show = () => { wrap.classList.remove("hide"); clearTimeout(t); if (!v.paused && menu.hidden) t = setTimeout(() => wrap.classList.add("hide"), 2500); };
+  const on = (t, f, el = v) => el.addEventListener(t, f);
+  on("play", () => { syncPlay(); show(); }); on("pause", () => { syncPlay(); show(); });
+  on("volumechange", syncMute); on("ratechange", syncRate);
+  on("timeupdate", syncBar); on("loadedmetadata", syncBar);
+  on("pointermove", show); on("pointerdown", show);
+  on("pointermove", show, wrap);
+  const fsSync = () => full.innerHTML = svg(document.fullscreenElement ? ICON.minimize : ICON.maximize);
+  document.addEventListener("fullscreenchange", fsSync);
+
+  // seek (mouse + touch via pointer); the bar is forced LTR, so the left edge is the start
+  const seekTo = (x) => { const r = bar.getBoundingClientRect(); const p = Math.min(1, Math.max(0, (x - r.left) / r.width)); if (isFinite(v.duration)) v.currentTime = p * v.duration; };
+  let seeking = false;
+  bar.addEventListener("pointerdown", (e) => { e.stopPropagation(); seeking = true; bar.classList.add("grab"); bar.setPointerCapture(e.pointerId); seekTo(e.clientX); });
+  bar.addEventListener("pointermove", (e) => { if (seeking) seekTo(e.clientX); });
+  bar.addEventListener("pointerup", () => { seeking = false; bar.classList.remove("grab"); });
+  bar.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { v.currentTime = Math.max(0, v.currentTime - 5); e.preventDefault(); } else if (e.key === "ArrowRight") { v.currentTime += 5; e.preventDefault(); } });
+
+  play.onclick = (e) => { e.stopPropagation(); if (v.ended) v.currentTime = 0; v.paused ? v.play() : v.pause(); };
+  mute.onclick = (e) => { e.stopPropagation(); v.muted = !v.muted; };
+  rate.onclick = (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; show(); };
+  rbtns.forEach((b) => b.onclick = (e) => { e.stopPropagation(); v.playbackRate = +b.dataset.v; menu.hidden = true; show(); });
+  full.onclick = (e) => { e.stopPropagation(); if (document.fullscreenElement) document.exitFullscreen(); else host.requestFullscreen?.().catch(() => {}); };
+  wrap.addEventListener("click", (e) => e.stopPropagation());   // over the controls: never let the click reach the video or the lightbox backdrop
+
+  show();
+  const ctl = { wrap, destroy() { clearTimeout(t); document.removeEventListener("fullscreenchange", fsSync); wrap.remove(); v._ctl = null; } };
+  v._ctl = ctl; return ctl;
+}
 function mediaBox(item, of) {
   const box = el("div", "media");
   if (item.size) box.style.aspectRatio = `${item.size[0]} / ${item.size[1]}`;
@@ -1998,14 +2115,14 @@ function mediaBox(item, of) {
     v.addEventListener("timeupdate", () => { if (v.duration) dur.textContent = clock(v.duration - v.currentTime); });
     v.addEventListener("play", () => box.classList.add("auto"));
     v.addEventListener("pause", () => box.classList.remove("auto"));
-    const start = () => { if (vidBig()) { v.pause(); return openVideo(item.url.split("#")[0]); } if (!v.getAttribute("src") && !v._hls) setVid(v, v.dataset.src); v.muted = false; v.controls = true; v.loop = false; grow(box.closest(".post"), () => box.classList.add("playing")); v.play();
+    const start = () => { if (vidBig()) { v.pause(); return openVideo(item.url.split("#")[0]); } if (!v.getAttribute("src") && !v._hls) setVid(v, v.dataset.src); v.muted = false; v.loop = false; v.playbackRate = S.vidRate || 1; attachControls(v, box); grow(box.closest(".post"), () => box.classList.add("playing")); v.play();
       // In compact the video grows to the full row: keep all of it on screen, for watching and scrolling on.
       if (density() === "dense") { const keep = () => box.scrollIntoView({ block: "nearest", behavior: "smooth" }); setTimeout(keep, 320); v.addEventListener("loadedmetadata", () => setTimeout(keep, 50), { once: true }); } };
     play.addEventListener("click", start);
     mute.addEventListener("click", (e) => { e.stopPropagation(); start(); });
-    v.addEventListener("click", () => { if (!v.controls) start(); });
-    // Double click: full screen. The browser's own controls may do it too: act only if they did not.
-    v.addEventListener("dblclick", () => { const was = document.fullscreenElement; setTimeout(() => { if (document.fullscreenElement === was) (was ? document.exitFullscreen() : v.requestFullscreen()).catch(() => {}); if (v.paused) v.play(); }, 60); });
+    v.addEventListener("click", () => { if (v._ctl) { if (v.ended) v.currentTime = 0; v.paused ? v.play() : v.pause(); } else start(); });
+    // Double click: full screen (on the box, so our controls come along).
+    v.addEventListener("dblclick", () => { const was = document.fullscreenElement; setTimeout(() => { if (document.fullscreenElement === was) (was ? document.exitFullscreen() : box.requestFullscreen()).catch(() => {}); }, 60); });
     box.append(v, play, badge, mute);
     videoObserver.observe(v); nearObserver.observe(v);
   }
@@ -2036,25 +2153,50 @@ function imageGrid(imgs, of) {
 // One player per file: a tab switch draws the post again, and the new box takes over the player that plays
 // (else the old one plays on with no button to stop it). Only one file plays at a time.
 const AUDIOS = new Map();
+// A stable pseudo-waveform from the URL (we do not decode the audio: that would fetch the whole file and hit CORS).
+function waveBars(url, n = 44) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < url.length; i++) { h ^= url.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  const out = [];
+  for (let i = 0; i < n; i++) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; out.push(0.22 + (h % 1000) / 1000 * 0.78); }
+  return out;
+}
 function audioBox(url) {
-  const wrap = el("div", "audio"), btn = el("button"), track = el("div", "track"), bar = el("i"), time = el("span", null, "0:00");
+  const wrap = el("div", "audio"), btn = el("button"), wave = el("div", "wave"), rwrap = el("div", "rwrap"), rate = el("button", "rate", "רגיל"), menu = el("div", "ratemenu"), time = el("span", "tm", "0:00");
+  wave.setAttribute("role", "slider"); wave.setAttribute("aria-label", "מיקום בשמע"); wave.tabIndex = 0;
+  const bars = waveBars(url).map((hgt) => { const b = el("b"); b.style.height = Math.round(hgt * 100) + "%"; wave.append(b); return b; });
+  rate.setAttribute("aria-label", "מהירות הניגון"); rate.setAttribute("aria-haspopup", "true"); menu.hidden = true;
+  const rbtns = rates().map((val) => { const b = el("button", null, rateLabel(val)); b.dataset.v = val; b.setAttribute("role", "menuitemradio"); menu.append(b); return b; });
   let a = AUDIOS.get(url);
+  // The wave is forced LTR (like a media player everywhere): the left edge is the start, time runs left to right.
+  const fmt = (a) => {
+    const d = a.duration, p = isFinite(d) && d ? a.currentTime / d : 0, u = a._ui;
+    u.bars.forEach((b, i) => b.classList.toggle("on", i < u.bars.length * p));
+    u.time.textContent = clock(a.currentTime) + (isFinite(d) && d ? " / " + clock(d) : "");
+    u.rate.textContent = rateLabel(a.playbackRate); u.rbtns.forEach((b) => b.setAttribute("aria-pressed", +b.dataset.v === a.playbackRate));
+  };
   if (!a) {
     for (const [u, o] of AUDIOS) if (AUDIOS.size >= 30 && o.paused && !o._ui?.btn.isConnected) { o.removeAttribute("src"); o.load(); AUDIOS.delete(u); }
     a = new Audio(); a.preload = "metadata"; a.src = url; AUDIOS.set(url, a);
-    const ui = () => a._ui;
-    a.addEventListener("play", () => { ui().btn.innerHTML = svg(ICON.pause); for (const o of AUDIOS.values()) if (o !== a && !o.paused) o.pause(); });
-    a.addEventListener("pause", () => (ui().btn.innerHTML = svg(ICON.play)));
-    a.addEventListener("loadedmetadata", () => { if (!a.currentTime) ui().time.textContent = clock(a.duration); });
-    a.addEventListener("timeupdate", () => { ui().bar.style.width = `${(a.currentTime / a.duration) * 100 || 0}%`; ui().time.textContent = clock(a.currentTime); });
+    a.addEventListener("play", () => { a._ui.btn.innerHTML = svg(ICON.pause); for (const o of AUDIOS.values()) if (o !== a && !o.paused) o.pause(); });
+    a.addEventListener("pause", () => (a._ui.btn.innerHTML = svg(ICON.play)));
+    a.addEventListener("loadedmetadata", () => fmt(a));
+    a.addEventListener("timeupdate", () => fmt(a));
+    a.addEventListener("ratechange", () => fmt(a));
   }
-  a._ui = { btn, bar, time };
-  btn.innerHTML = svg(a.paused ? ICON.play : ICON.pause); btn.setAttribute("aria-label", "ניגון");
-  if (a.currentTime) { bar.style.width = `${(a.currentTime / a.duration) * 100 || 0}%`; time.textContent = clock(a.currentTime); }
-  else if (a.duration) time.textContent = clock(a.duration);
+  a._ui = { btn, bars, time, rate, rbtns };
+  btn.innerHTML = svg(a.paused ? ICON.play : ICON.pause); btn.setAttribute("aria-label", "ניגון או השהיה");
+  fmt(a);
   btn.addEventListener("click", () => (a.paused ? a.play() : a.pause()));
-  track.addEventListener("click", (e) => { const r = track.getBoundingClientRect(); a.currentTime = ((r.right - e.clientX) / r.width) * a.duration; });
-  track.append(bar); wrap.append(btn, track, time);
+  const seekA = (x) => { const r = wave.getBoundingClientRect(); const p = Math.min(1, Math.max(0, (x - r.left) / r.width)); if (isFinite(a.duration)) a.currentTime = p * a.duration; };
+  let seeking = false;
+  wave.addEventListener("pointerdown", (e) => { seeking = true; wave.setPointerCapture(e.pointerId); seekA(e.clientX); });
+  wave.addEventListener("pointermove", (e) => { if (seeking) seekA(e.clientX); });
+  wave.addEventListener("pointerup", () => (seeking = false));
+  wave.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { a.currentTime = Math.max(0, a.currentTime - 5); e.preventDefault(); } else if (e.key === "ArrowRight") { a.currentTime += 5; e.preventDefault(); } });
+  rate.addEventListener("click", (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; });
+  rbtns.forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); a.playbackRate = +b.dataset.v; menu.hidden = true; }));
+  rwrap.append(rate, menu); wrap.append(btn, wave, rwrap, time);
   return wrap;
 }
 
@@ -3241,6 +3383,8 @@ function buildSettings() {
   $("#saverNow").textContent = saving() ? (S.saver === "on" ? "החיסכון פועל עכשיו." : "החיבור עכשיו מדוד, והחיסכון פועל.") : sav === "off" ? "" : "החיבור עכשיו לא מדוד. החיסכון לא פועל.";
   document.querySelectorAll("[data-sv]").forEach((b) => b.setAttribute("aria-checked", !!(S[b.dataset.sv] ?? SV_DEF[b.dataset.sv])));
   document.querySelectorAll("#setSvPoll button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.v === (S.svPoll ?? SV_DEF.svPoll)));
+  $("#setVidRate").replaceChildren(...rates().map((r) => { const b = el("button"); b.dataset.v = r; b.textContent = rateLabel(r); b.setAttribute("aria-pressed", r === (S.vidRate || 1)); return b; }));
+  $("#setRates").replaceChildren(...rates().map((r) => { const c = el("span", "rchip", rateLabel(r)); if (r !== 1) { const x = el("button"); x.dataset.v = r; x.setAttribute("aria-label", "מחיקת " + rateLabel(r)); x.innerHTML = svg(ICON.close); c.append(x); } return c; }));
   const tl = $("#setTextOnlyList"); tl.replaceChildren();
   for (const s of enabled()) {
     const r = el("div", "row sub"), sw = el("button", "switch");
@@ -3344,6 +3488,9 @@ async function showWhatsNew() {
 //          { set: "key", on: value }  -> a setting switch (S[key] === on)
 // Keep ~1-4 short items per release, newest first. The newest entry's version is what marks the box seen.
 const WHATSNEW = [
+  { ver: "0.3.133", items: [
+    { title: "נגן חדש לסרטונים ולשמע", note: "פקדים מעוצבים: נגינה, פס נגרר, בורר מהירות, ולשמע גם גרף קולי. אפשר לקבוע כאן מהירות ברירת מחדל (חלה מרגע שלוחצים לקול)", apply: { rate: true } },
+  ] },
   { ver: "0.3.132", items: [
     { title: "העתקת הטקסט של ידיעה", note: "בתפריט ⋯ של כל ידיעה: מעתיק את הכותרת, הטקסט והקישור, מוכן להדבקה בהודעה או בוואטסאפ" },
   ] },
@@ -3362,6 +3509,13 @@ function wnRow(item) {
   if (item.apply?.src) { const s = byId(item.apply.src); if (s) return sourceRow(s, true); }
   const row = el("div", "row"), txt = el("span", null, item.title);
   if (item.note) txt.append(el("small", null, item.note));
+  if (item.apply?.rate) {   // the speed picker, same as in Settings, bound to S.vidRate
+    const seg = el("div", "rateseg");
+    const build = () => seg.replaceChildren(...rates().map((r) => { const b = el("button"); b.dataset.v = r; b.textContent = rateLabel(r); b.setAttribute("aria-pressed", r === (S.vidRate || 1)); return b; }));
+    build();
+    seg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.vidRate = +b.dataset.v; saveSettings(); dirty = true; build(); });
+    const col = el("div", "row col"); col.append(txt, seg); return col;
+  }
   if (item.apply?.set) {
     const key = item.apply.set, want = item.apply.on, isOn = () => S[key] === want;
     const sw = el("button", "switch"); sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", item.title);
@@ -3526,6 +3680,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) mete
 document.querySelectorAll("#setSaver button").forEach((b) => b.addEventListener("click", () => { S.saver = b.dataset.v; saveSettings(); buildSettings(); redraw(); stUpdate(); }));
 document.querySelectorAll("[data-sv]").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.sv; S[k] = !(S[k] ?? SV_DEF[k]); saveSettings(); buildSettings(); redraw(); stUpdate(); }));
 document.querySelectorAll("#setSvPoll button").forEach((b) => b.addEventListener("click", () => { S.svPoll = +b.dataset.v; saveSettings(); buildSettings(); }));
+$("#setVidRate").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.vidRate = +b.dataset.v; saveSettings(); buildSettings(); });
+$("#setRates").addEventListener("click", (e) => { const x = e.target.closest("button"); if (!x) return; S.rates = rates().filter((r) => r !== +x.dataset.v); saveSettings(); buildSettings(); });
+$("#rateAdd").addEventListener("click", () => { const i = $("#rateNew"), v = Math.round(+i.value * 100) / 100; i.value = ""; if (v > 0 && v <= 5) { S.rates = [...new Set([...rates(), v])].sort((a, b) => a - b); saveSettings(); buildSettings(); } });
 
 // Text only: all channels (true), none (false), or a list of channel ids (the arrow by the switch). A partly
 // on switch goes the way of the majority.
@@ -3661,10 +3818,10 @@ $("#setKeepItems").addEventListener("change", (e) => { S.keepItems = Math.max(0,
 $("#gear").addEventListener("click", () => { buildSettings(); $("#sheet").classList.add("show"); $("#setClose").focus(); });
 // Each tab can go back to its defaults: a second click confirms, and for a few seconds it can be undone.
 const RESET = {
-  display: ["status", "vidBig", "layout", "order", "font", "face", "date", "theme", "accent", "accentShade", "breaking", "reactions", "autoplay", "autoSound", "compact", "density", "tabCounts", "stRow", "saver", "svBg", "svVid", "svStatus", "svPics", "svPoll"],
+  display: ["status", "vidBig", "vidRate", "layout", "order", "font", "face", "date", "theme", "accent", "accentShade", "breaking", "reactions", "autoplay", "autoSound", "compact", "density", "tabCounts", "stRow", "saver", "svBg", "svVid", "svStatus", "svPics", "svPoll"],
   feeds: ["tabOrder", "catOrder", "allEx", "allOff"],
   sources: ["on"],
-  advanced: ["keepSec", "keepItems", "hideWords", "highlight", "mutes", "pollSec", "cuts", "quoteMode", "showAds", "brkSound", "noMerge", "textOnly", "stLevel", "stHours", "stAll", "stNoReact"],
+  advanced: ["keepSec", "keepItems", "hideWords", "highlight", "mutes", "pollSec", "cuts", "quoteMode", "rates", "showAds", "brkSound", "noMerge", "textOnly", "stLevel", "stHours", "stAll", "stNoReact"],
 };
 function resetTab(t) {
   const before = JSON.stringify(S);
@@ -4506,7 +4663,7 @@ let lbCaps = [];
 function openVideo(url) {
   pauseAll();
   const v = $("#lbVid"); $("#lbImg").hidden = true; $("#lbCap").hidden = true; $("#lbCount").textContent = "";
-  v.hidden = false; setVid(v, url); v.play().catch(() => {});
+  v.hidden = false; setVid(v, url); v.playbackRate = S.vidRate || 1; v.play().catch(() => {}); attachControls(v, $("#lightbox"));
   $("#lightbox").classList.add("show", "vid"); $("#lightbox").classList.remove("multi"); $("#lbClose").focus();
 }
 function openLightbox(urls, at = 0, caps = null) {
@@ -4529,13 +4686,13 @@ function showGallery() { zoomTo(1); showCaption(); $("#lbImg").src = gallery[gal
 function step(d) { if (gallery.length < 2 || $("#lightbox").classList.contains("vid")) return; vt(() => { galleryAt = (galleryAt + d + gallery.length) % gallery.length; showGallery(); }, d, "lb"); }
 function closeLightbox() {
   $("#lightbox").classList.remove("show"); zoomTo(1);
-  const v = $("#lbVid"); if (!v.hidden) { v.pause(); clearVid(v); v.hidden = true; }
+  const v = $("#lbVid"); if (!v.hidden) { v._ctl?.destroy(); v.pause(); clearVid(v); v.hidden = true; }
 }
 // RTL: the "next" arrow sits on the left.
 $("#lbNext").addEventListener("click", (e) => { e.stopPropagation(); step(1); });
 $("#lbPrev").addEventListener("click", (e) => { e.stopPropagation(); step(-1); });
 $("#lbImg").addEventListener("click", (e) => e.stopPropagation());
-$("#lbVid").addEventListener("click", (e) => e.stopPropagation());
+$("#lbVid").addEventListener("click", (e) => { e.stopPropagation(); const v = e.currentTarget; if (v._ctl) { if (v.ended) v.currentTime = 0; v.paused ? v.play() : v.pause(); } });
 // Zoom: the wheel (or a touchpad pinch) around the pointer, double click 1x / 2.5x, drag to move a zoomed picture.
 let zs = 1, zx = 0, zy = 0, drag = null;
 function zoomTo(z, cx = innerWidth / 2, cy = innerHeight / 2) {
