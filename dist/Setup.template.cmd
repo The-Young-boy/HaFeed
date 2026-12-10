@@ -155,11 +155,22 @@ function Remove-Cert {
     Write-Log "certificate $CertThumb removed"
 }
 
+# ---------- מדיניות הווידג'טים ----------
+# מדיניות במחשב (AllowNewsAndInterests=0 תחת Dsh) מכבה את לוח הווידג'טים כולו. פותחים אותה כאן,
+# בצעד המנהל של ההתקנה, כדי שלא יצטרכו לפתוח ידנית. זו תכונת מערכת: ההסרה לא מחזירה את החסימה.
+function Enable-Widgets {
+    $k = 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh'
+    if ((Get-ItemProperty $k -Name AllowNewsAndInterests -ErrorAction SilentlyContinue).AllowNewsAndInterests -eq 0) {
+        try { Set-ItemProperty $k -Name AllowNewsAndInterests -Value 1 -Type DWord -ErrorAction Stop; Write-Log 'widgets policy opened (AllowNewsAndInterests=1)' }
+        catch { Write-Log "widgets policy open failed: $_" }
+    }
+}
+
 # ---------- מצב מנהל: צעד אחד ויציאה ----------
 if ($env:HZ_MODE -and $env:HZ_MODE -ne 'quiet') {
     try {
         $code = switch ($env:HZ_MODE) {
-            'setup'  { Install-Cert; Invoke-PolicyOpen }
+            'setup'  { Enable-Widgets; Install-Cert; Invoke-PolicyOpen }
             'remove' { Remove-Cert; Invoke-PolicyRestore }
             'removecert' { Remove-Cert; 3 }   # HaLuach is installed and still needs the open policy file
             default  { 10 }
@@ -458,7 +469,7 @@ function Show-Home {
     $ui.Chips.Children.Clear(); $ui.Plan.Children.Clear()
     [void]$ui.Chips.Children.Add((New-Chip $State.Win11 $(if ($State.Win11) { 'Windows 11' } else { 'נדרש Windows 11 22H2 ומעלה' })))
     [void]$ui.Chips.Children.Add((New-Chip $State.Widgets $(if ($State.Widgets) { "לוח הווידג'טים מותקן" } else { "לוח הווידג'טים חסר" })))
-    if ($State.PolicyOff) { [void]$ui.Chips.Children.Add((New-Chip $false "מדיניות במחשב מכבה את הווידג'טים")) }
+    if ($State.PolicyOff) { [void]$ui.Chips.Children.Add((New-Chip $null "מדיניות במחשב מכבה את הווידג'טים, תיפתח")) }
     else { [void]$ui.Chips.Children.Add((New-Chip $(if ($State.Taskbar) { $true } else { $null }) $(if ($State.Taskbar) { "הכפתור בשורת המשימות דלוק" } else { "הכפתור בשורת המשימות כבוי, יודלק" }))) }
     [void]$ui.Chips.Children.Add((New-Chip $(if ($State.Open) { $true } else { $null }) $(if ($State.Open) { 'פידים של צד שלישי פתוחים' } else { 'פידים של צד שלישי סגורים' })))
     if ($State.Pkg) { [void]$ui.Chips.Children.Add((New-Chip $true "מותקנת גרסה $($State.Pkg.Version)")) }
@@ -472,7 +483,7 @@ function Show-Home {
     [void](New-Row $ui.Plan 0xE789 'הפיד' $feed -Last)
 
     $ui.HomeNote.Text = 'אחרי עדכון גדול של Windows, ייתכן שהקובץ יחזור למקור והפיד ייעלם מהלוח. אם זה קורה, מריצים את הקובץ הזה שוב.'
-    $ui.BtnPrimary.IsEnabled = $State.Win11 -and $State.Widgets -and -not $State.PolicyOff
+    $ui.BtnPrimary.IsEnabled = $State.Win11 -and $State.Widgets
     $ui.BtnPrimary.Content = if (-not $State.Pkg) { 'התקנה' } elseif (-not $State.Open) { 'תיקון' } else { 'התקנה מחדש' }
     $ui.BtnSecondary.Visibility = if ($State.Pkg -or (Test-Path "$Policy.orig")) { 'Visible' } else { 'Collapsed' }
     $ui.BtnSecondary.Content = 'הסרה'
@@ -501,10 +512,10 @@ $Worker = {
     try {
         if ($Mode -eq 'install') {
             Step 0 'run'
-            $c = if ($Sync.Open -and $Sync.Trusted) { 1 } else { Elevated 'setup' }   # כבר מוכן: בלי בקשת מנהל
+            $c = if ($Sync.Open -and $Sync.Trusted -and -not $Sync.PolicyOff) { 1 } else { Elevated 'setup' }   # כבר מוכן: בלי בקשת מנהל
             if ($c -eq -1) { Step 0 'fail' 'לא ניתן אישור מנהל. בלי זה Windows לא יציג את הפיד.'; throw 'stop' }
             if ($c -ge 10) { Step 0 'fail' "השינוי נכשל. פרטים ביומן: $env:ProgramData\HagizraFeed\setup.log"; throw 'stop' }
-            $Sync.Restart = ($c -eq 0)
+            $Sync.Restart = ($c -eq 0) -or $Sync.PolicyOff   # פתיחת מדיניות הווידג'טים נתפסת רק אחרי הפעלה מחדש
             Step 0 $(if ($c -eq 0) { 'ok' } else { 'skip' }) $(if ($c -eq 0) { 'מוכן. עותק של הקובץ המקורי נשמר לידו.' } else { 'כבר מוכן במחשב הזה.' })
 
             Step 1 'run'
@@ -583,7 +594,7 @@ $Worker = {
 
 function Start-Work($mode) {
     $Sync.Clear()
-    $Sync.Open = Test-PolicyOpen; $Sync.HasBackup = Test-Path "$Policy.orig"; $Sync.Trusted = Test-Trusted
+    $Sync.Open = Test-PolicyOpen; $Sync.HasBackup = Test-Path "$Policy.orig"; $Sync.Trusted = Test-Trusted; $Sync.PolicyOff = Test-WidgetsPolicyOff
     Show-Page 'PageWork'
     $ui.Steps.Children.Clear(); $ui.WorkError.Visibility = 'Collapsed'; $ui.Prog.Value = 0
     $ui.BtnPrimary.Visibility = 'Collapsed'; $ui.BtnSecondary.Visibility = 'Collapsed'; $ui.BtnClose.IsEnabled = $false
@@ -711,7 +722,7 @@ $ui.BtnClose.Add_Click({ if ($script:Next -eq 'elevate') { $script:Next = 'insta
 # ---------- /quiet: כל ההתקנה בלי חלון, לטכנאים ----------
 # The same steps as the button, in this process; the window is built above but never shown.
 if ($env:HZ_MODE -eq 'quiet') {
-    $Sync.Clear(); $Sync.Open = Test-PolicyOpen; $Sync.HasBackup = Test-Path "$Policy.orig"; $Sync.Trusted = Test-Trusted
+    $Sync.Clear(); $Sync.Open = Test-PolicyOpen; $Sync.HasBackup = Test-Path "$Policy.orig"; $Sync.Trusted = Test-Trusted; $Sync.PolicyOff = Test-WidgetsPolicyOff
     & $Worker $Sync $Self $PkgName 'install'
     Write-Log "quiet install: $($Sync.Result) $($Sync.Error)"
     exit $(if ($Sync.Result -ne 'ok') { 1 } elseif ($Sync.Restart) { 3010 } else { 0 })
