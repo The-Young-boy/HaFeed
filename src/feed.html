@@ -191,13 +191,18 @@ a:hover { text-decoration: underline; }
    (several pictures stay a cropped grid; the compact thumbnail stays a cropped square). */
 .media:not(.grid) > img { position: relative; height: auto; object-fit: contain; }
 .media:not(.grid):has(> img)::before { content: ""; position: absolute; inset: -24px; background: var(--pic, none) center / cover; filter: blur(22px) brightness(.85); }
-.media.grid { display: grid; gap: 2px; aspect-ratio: 16 / 9; grid-template-columns: 1fr 1fr; }
-.media.grid img, .media.grid .cell { min-height: 0; height: 100%; }
-.media.grid.n3 { grid-template-rows: 1fr 1fr; }
+.media.grid { display: grid; gap: 2px; aspect-ratio: 16 / 9; grid-template-columns: 1fr 1fr; direction: rtl; }
+.media.grid.n2 { aspect-ratio: 16 / 10; }
+.media.grid.n3 { grid-template-rows: 1fr 1fr; aspect-ratio: 16 / 10; }
 .media.grid.n3 > :first-child { grid-row: span 2; }
-.media.grid.n4 { grid-template-rows: 1fr 1fr; }
-.media.grid .cell { position: relative; display: grid; place-items: center; color: #fff; font-size: 28px; font-weight: 700; }
-.media.grid .cell img { position: absolute; inset: 0; filter: brightness(.45); }
+.media.grid.n4, .media.grid.nq { grid-template-rows: 1fr 1fr; aspect-ratio: 1 / 1; }
+.media.grid .cell { position: relative; overflow: hidden; min-height: 0; min-width: 0; background: #000; cursor: pointer; }
+.media.grid .cell img, .media.grid .cell video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.media.grid .cell.nest { background: transparent; cursor: default; }
+.media.grid .cell.nest > .grid { position: absolute; inset: 0; aspect-ratio: auto; height: 100%; gap: 2px; }
+.media.grid .cell .gplay { position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.5); display: grid; place-items: center; z-index: 1; pointer-events: none; }
+.media.grid .cell .gplay svg { width: 18px; height: 18px; fill: #fff; }
+.media.grid .cell.more-n .more-lbl { position: absolute; inset: 0; display: grid; place-items: center; direction: ltr; background: rgba(0,0,0,.5); color: #fff; font-size: clamp(16px, 6vw, 30px); font-weight: 700; z-index: 1; }
 .media video { background: #000; object-fit: contain; cursor: pointer; }
 .vbadge {
   position: absolute; bottom: 10px; right: 10px;
@@ -313,23 +318,38 @@ a:hover { text-decoration: underline; }
 
 /* ---------- lightbox ---------- */
 .lightbox {
-  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
-  background: rgba(0,0,0,.92); opacity: 0; pointer-events: none; transition: opacity .2s;
+  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
+  background: rgba(0,0,0,.975); opacity: 0; pointer-events: none; transition: opacity .2s;
 }
 .lightbox.show { opacity: 1; pointer-events: auto; }
-.lightbox video { max-width: 100vw; max-height: 100vh; background: #000; }
-.lightbox img { max-width: 100vw; max-height: 100vh; object-fit: contain; transform-origin: 0 0; cursor: zoom-in; touch-action: none; }
+.lightbox #lbClose { z-index: 2; }   /* above the stage, else the full-bleed video paints over the close button */
+/* The media area and the filmstrip are stacked (flex column), so the strip never overlaps the picture or video. */
+/* flex, not grid: a grid's place-items:center makes the absolute controls bar shrink to its content (the buttons
+   piled up); flex centering leaves absolutely-positioned children alone, so the bar fills the width as a row. */
+#lbStage { flex: 1 1 auto; min-height: 0; width: 100%; position: relative; display: flex; align-items: center; justify-content: center; }
+/* The video fills the stage (letterboxed), so its own controls sit at its bottom - a real player, not a small box floating in black. */
+.lightbox video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.lightbox img { max-width: 100vw; max-height: 100%; object-fit: contain; transform-origin: 0 0; cursor: zoom-in; touch-action: none; }
+.lb-strip { display: none; flex: 0 0 auto; gap: 6px; overflow-x: auto; padding: 8px 10px; direction: rtl; background: rgba(0,0,0,.55); scrollbar-width: thin; }
+.lightbox.strip .lb-strip { display: flex; }
+.lb-strip .th { position: relative; flex: 0 0 auto; width: 58px; height: 58px; padding: 0; border-radius: 8px; overflow: hidden; background: #000; opacity: .5; outline: 2px solid transparent; outline-offset: -2px; }
+.lb-strip .th.on { opacity: 1; outline-color: var(--accent); }
+.lb-strip .th img, .lb-strip .th video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lb-strip .th.vid::after { content: ""; position: absolute; inset: 0; margin: auto; width: 0; height: 0; border-inline-start: 11px solid rgba(255,255,255,.92); border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
 .lightbox img.zoomed { cursor: grab; }
-.lightbox button {
+/* only the lightbox's own close and arrows - NOT the video control buttons, which keep their own .vc-row row
+   (the broad ".lightbox button" turned every control absolute, so they all piled in one corner). */
+.lightbox > #lbClose, .lightbox .nav {
   position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%;
   background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center;
 }
-.lightbox button svg { width: 20px; height: 20px; }
+.lightbox > #lbClose svg, .lightbox .nav svg { width: 20px; height: 20px; }
 .lightbox .nav { top: 50%; translate: 0 -50%; width: 44px; height: 44px; display: none; }
 .lightbox.multi .nav { display: grid; }
 .lightbox .prev { right: 16px; left: auto; }
 .lightbox .next { left: 16px; right: auto; }
-.lightbox .count { position: absolute; bottom: 16px; left: 50%; translate: -50% 0; color: #fff; font-size: 14px; font-weight: 600; background: rgba(0,0,0,.6); padding: 4px 10px; border-radius: 999px; }
+/* The position counter sits at the top-center, clear of the video controls and the caption at the bottom. */
+.lightbox .count { position: absolute; top: 14px; left: 50%; translate: -50% 0; direction: ltr; color: #fff; font-size: 14px; font-weight: 600; background: rgba(0,0,0,.6); padding: 4px 10px; border-radius: 999px; }
 .lightbox .count:empty { display: none; }
 /* Like WhatsApp: the item's text under the picture; three lines, a click shows all of it. */
 .lb-cap { position: absolute; inset-inline: 0; bottom: 0; max-height: 45vh; overflow-y: auto; padding: 36px max(20px, calc(50vw - 340px)) 18px; background: linear-gradient(transparent, rgba(0,0,0,.82) 32px); color: #fff; cursor: pointer; }
@@ -1321,12 +1341,15 @@ button:active:not(:disabled) { scale: .97; }
 </div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
   <button id="lbClose" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.6 12L4.3 5.7l1.4-1.4 6.3 6.3 6.3-6.3 1.4 1.4-6.3 6.3 6.3 6.3-1.4 1.4-6.3-6.3-6.3 6.3-1.4-1.4 6.3-6.3z"/></svg></button>
-  <img id="lbImg" alt="">
-  <video id="lbVid" playsinline hidden></video>
-  <button class="nav prev" id="lbPrev" aria-label="הקודמת"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 5.6L10 4.2 17.8 12 10 19.8l-1.4-1.4L15 12z"/></svg></button>
-  <button class="nav next" id="lbNext" aria-label="הבאה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.4 5.6L14 4.2 6.2 12l7.8 7.8 1.4-1.4L9 12z"/></svg></button>
-  <span class="count" id="lbCount"></span>
-  <div class="lb-cap" id="lbCap" hidden></div>
+  <div id="lbStage">
+    <img id="lbImg" alt="">
+    <video id="lbVid" playsinline hidden></video>
+    <button class="nav prev" id="lbPrev" aria-label="הקודמת"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 5.6L10 4.2 17.8 12 10 19.8l-1.4-1.4L15 12z"/></svg></button>
+    <button class="nav next" id="lbNext" aria-label="הבאה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.4 5.6L14 4.2 6.2 12l7.8 7.8 1.4-1.4L9 12z"/></svg></button>
+    <span class="count" id="lbCount"></span>
+    <div class="lb-cap" id="lbCap" hidden></div>
+  </div>
+  <div class="lb-strip" id="lbStrip"></div>
 </div>
 <div class="st-screen" id="stScreen" role="dialog" aria-modal="true" aria-label="סטטוס" hidden>
   <header><button class="st-back" id="stScreenBack" aria-label="חזרה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg></button><h2>סטטוס</h2><span class="st-sp"></span><button class="st-back" id="stReload" title="בדיקה אם יש חדשים" aria-label="בדיקה אם יש חדשים"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg></button><button class="st-back" id="stAllSeen" title="סימון הכל כנצפה" aria-label="סימון הכל כנצפה"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 7l-1.41-1.41-6.34 6.34 1.41 1.41zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12zM.41 13.41 6 19l1.41-1.41L1.83 12z"/></svg></button></header>
@@ -1987,16 +2010,33 @@ function fillText(node, text) {
 }
 
 // ---------- HLS video (kore "רגעים") ----------
-// kore serves its video only as HLS (m3u8); its MP4 is blocked on NetFree, and a Chromium <video> can't play
-// HLS. hls.js is fetched once (through the proxy; cdnjs passes NetFree) the first time an HLS video plays.
+// kore serves its video only as HLS (m3u8); its MP4 is blocked on NetFree, and a Chromium <video> can't play HLS.
+// hls.js is bundled and served from /winfeed/hls.js (the provider embeds it): fetching it from cdnjs through the
+// proxy failed on some machines, so kore stayed on its first frame. The proxy is only a fallback (the dev server).
 const isHls = (u) => /\.m3u8(\?|#|$)|video\.kore\.co\.il\/cdn\.php/.test(u || "");
 let HLS_LIB;
 function loadHls() {
-  return HLS_LIB || (HLS_LIB = window.Hls ? Promise.resolve(window.Hls) : new Promise((res, rej) => {
-    const s = el("script");
-    s.src = "/winfeed/proxy?u=" + encodeURIComponent("https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.light.min.js");
-    s.onload = () => res(window.Hls); s.onerror = rej; document.head.append(s);
-  }));
+  if (HLS_LIB) return HLS_LIB;
+  if (window.Hls) return HLS_LIB = Promise.resolve(window.Hls);
+  const load = (src) => new Promise((res, rej) => { const s = el("script"); s.src = src; s.onload = () => window.Hls ? res(window.Hls) : rej(); s.onerror = rej; document.head.append(s); });
+  return HLS_LIB = load("/winfeed/hls.js").catch(() => load("/winfeed/proxy?u=" + encodeURIComponent("https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.light.min.js")));
+}
+// The kore HLS video would not play: hls.js rejects the first play() with AbortError while it wires the buffer, and
+// then the stream pauses itself every second or so although it is fully buffered. One driver keeps the video going
+// - every 250ms, while the video should play, it calls play() if paused. It stops the moment the pause was meant
+// (the viewer or the feed set v._hold), the clip ended, or it has been truly stuck for ~2s. One driver per video.
+function tryPlay(v) {
+  if (!v || v._tp) return;
+  v._tp = 1; v._hold = false;
+  let last = -1, idle = 0;
+  const tick = () => {
+    if (!v.isConnected || v._hold || v.ended) { v._tp = 0; return; }
+    if (v.paused) { v.play().catch(() => {}); idle = 0; }
+    else if (v.currentTime > last + 0.02) { last = v.currentTime; idle = 0; }   // advancing
+    else if (++idle > 8) { v._tp = 0; return; }                                 // playing but stuck ~2s: give up
+    setTimeout(tick, 250);
+  };
+  tick();
 }
 // Point a <video> at a source. Plain file: straight to .src (keeps #t for the poster frame). HLS: hls.js,
 // kept on v._hls so clearVid can tear it down (else its buffers and fetch loops leak as the feed scrolls).
@@ -2007,12 +2047,13 @@ function setVid(v, url) {
     if (!v.isConnected || v._hls || v.getAttribute("src")) return;
     if (Hls && Hls.isSupported()) {
       const h = v._hls = new Hls({ maxBufferLength: 20 }); h.loadSource(clean); h.attachMedia(v);
-      // The caller's play() ran before the manifest attached (HLS is async); retry once ready. Every setVid for HLS wants to play.
-      h.on(Hls.Events.MANIFEST_PARSED, () => { if (v._hls === h && v.paused) v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); });
+      // The caller's play() ran before the manifest attached (HLS is async); start it once ready, with retries.
+      h.on(Hls.Events.MANIFEST_PARSED, () => { if (v._hls === h && v.paused) tryPlay(v); });
     } else { v.src = clean; v.play?.().catch(() => {}); }   // a webview with native HLS
   }).catch(() => {});
 }
 function clearVid(v) {
+  v._tp = 0; v._rz = 0; v._hold = false;
   if (v._hls) { try { v._hls.destroy(); } catch {} v._hls = null; }
   v.removeAttribute("src"); v.load();
 }
@@ -2081,7 +2122,7 @@ function attachControls(v, host) {
   bar.addEventListener("pointerup", () => { seeking = false; bar.classList.remove("grab"); });
   bar.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { v.currentTime = Math.max(0, v.currentTime - 5); e.preventDefault(); } else if (e.key === "ArrowRight") { v.currentTime += 5; e.preventDefault(); } });
 
-  play.onclick = (e) => { e.stopPropagation(); if (v.ended) v.currentTime = 0; v.paused ? v.play() : v.pause(); };
+  play.onclick = (e) => { e.stopPropagation(); if (v.ended) v.currentTime = 0; v.paused ? tryPlay(v) : (v._hold = true, v.pause()); };
   mute.onclick = (e) => { e.stopPropagation(); v.muted = !v.muted; };
   rate.onclick = (e) => { e.stopPropagation(); rateMenu(rate, v.playbackRate, (r) => { v.playbackRate = r; rememberRate(r); show(); }); };
   full.onclick = (e) => { e.stopPropagation(); if (document.fullscreenElement) document.exitFullscreen(); else host.requestFullscreen?.().catch(() => {}); };
@@ -2123,12 +2164,12 @@ function mediaBox(item, of) {
     v.addEventListener("timeupdate", () => { if (v.duration) dur.textContent = clock(v.duration - v.currentTime); });
     v.addEventListener("play", () => box.classList.add("auto"));
     v.addEventListener("pause", () => box.classList.remove("auto"));
-    const start = () => { if (vidBig()) { v.pause(); return openVideo(item.url.split("#")[0]); } if (!v.getAttribute("src") && !v._hls) setVid(v, v.dataset.src); v.muted = false; v.loop = false; v.playbackRate = S.vidRate || 1; attachControls(v, box); grow(box.closest(".post"), () => box.classList.add("playing")); v.play();
+    const start = () => { if (vidBig()) { v.pause(); return openVideo(item.url.split("#")[0]); } if (!v.getAttribute("src") && !v._hls) setVid(v, v.dataset.src); v.muted = false; v.loop = false; v.playbackRate = S.vidRate || 1; attachControls(v, box); grow(box.closest(".post"), () => box.classList.add("playing")); tryPlay(v);
       // In compact the video grows to the full row: keep all of it on screen, for watching and scrolling on.
       if (density() === "dense") { const keep = () => box.scrollIntoView({ block: "nearest", behavior: "smooth" }); setTimeout(keep, 320); v.addEventListener("loadedmetadata", () => setTimeout(keep, 50), { once: true }); } };
     play.addEventListener("click", start);
     mute.addEventListener("click", (e) => { e.stopPropagation(); start(); });
-    v.addEventListener("click", () => { if (v._ctl) { if (v.ended) v.currentTime = 0; v.paused ? v.play() : v.pause(); } else start(); });
+    v.addEventListener("click", () => { if (v._ctl) { if (v.ended) v.currentTime = 0; v.paused ? tryPlay(v) : (v._hold = true, v.pause()); } else start(); });
     // Double click: full screen (on the box, so our controls come along).
     v.addEventListener("dblclick", () => { const was = document.fullscreenElement; setTimeout(() => { if (document.fullscreenElement === was) (was ? document.exitFullscreen() : box.requestFullscreen()).catch(() => {}); }, 60); });
     box.append(v, play, badge, mute);
@@ -2146,16 +2187,38 @@ function mediaNote(text) {
   return d;
 }
 // 2-4 images share one rounded frame; a 5th+ image is reachable from the lightbox only.
-function imageGrid(imgs, of) {
-  const box = el("div", `media grid n${Math.min(imgs.length, 4)}`);
-  imgs.slice(0, 4).forEach((it, i) => {
-    const img = el("img"); fadeIn_(img); img.loading = "lazy"; img.decoding = "async"; img.alt = ""; img.src = it.url;
-    img.addEventListener("click", () => openLightbox(imgs.map((x) => x.url), i, of));
-    img.addEventListener("error", () => { img.style.visibility = "hidden"; });
-    if (i === 3 && imgs.length > 4) { const c = el("div", "cell more-n", `+${imgs.length - 4}`); c.prepend(img); box.append(c); }
-    else box.append(img);
-  });
-  return box;
+// A tile for the media grid: an image, or a video's first frame with a play glyph. It opens the gallery at its place.
+function cellPoster(m) {
+  if (m.kind === "video") {
+    const v = el("video"); v.src = m.url.split("#")[0] + "#t=0.1"; v.preload = "metadata"; v.muted = true; v.playsInline = true; v.tabIndex = -1;
+    return v;
+  }
+  const img = el("img"); fadeIn_(img); img.loading = "lazy"; img.decoding = "async"; img.alt = ""; img.src = m.url;
+  img.addEventListener("error", () => { img.style.visibility = "hidden"; });
+  return img;
+}
+function mediaTile(items, i, of) {
+  const cell = el("div", "cell"); cell.append(cellPoster(items[i]));
+  if (items[i].kind === "video") { const g = el("span", "gplay"); g.innerHTML = svg(ICON.play); cell.append(g); }
+  cell.addEventListener("click", () => openMediaGallery(items, i, of));
+  return cell;
+}
+// WhatsApp-style media grid (RTL): pictures and videos together. 2-4 = one block; 5+ = three tiles and a nested
+// quad; past 7 the last cell becomes "+N" (how many are left). A tap opens the gallery, where the filmstrip
+// reaches every item, the hidden ones included.
+function mediaGrid(items, of) {
+  const n = items.length, range = (a, b) => { const r = []; for (let i = a; i < b; i++) r.push(i); return r; };
+  const quad = (idxs, cls) => { const g = el("div", "media grid " + cls); idxs.forEach((i) => g.append(mediaTile(items, i, of))); return g; };
+  if (n <= 4) return quad(range(0, n), "n" + n);
+  const g = quad(range(0, 3), "nq");
+  const nest = el("div", "cell nest");
+  if (n <= 7) nest.append(quad(range(3, n), "n" + (n - 3)));
+  else {
+    const inner = quad(range(3, 6), "nq");
+    const more = mediaTile(items, 6, of); more.classList.add("more-n"); more.append(el("b", "more-lbl", "+" + (n - 6)));
+    inner.append(more); nest.append(inner);
+  }
+  g.append(nest); return g;
 }
 
 // One player per file: a tab switch draws the post again, and the new box takes over the player that plays
@@ -2382,18 +2445,20 @@ function render(it, fresh) {
       const more = el("button", "more", "הצג עוד");
       more.addEventListener("click", () => grow(b, () => { b.classList.remove("clamp"); more.remove(); }));
       col.append(more);
+      // The length is only a pre-filter: a wide feed fits more per line, so measure the real clamp once laid out.
+      // No overflow => drop the button (it did nothing). Not attached yet => leave it (safe fallback).
+      requestAnimationFrame(() => { if (b.isConnected && b.clientHeight && b.scrollHeight <= b.clientHeight + 2) { b.classList.remove("clamp"); more.remove(); } });
     }
   }
   // A picture kept in the poster's own Google account (Gmail, Google Chat) opens for nobody else: not loaded, a note says so.
   const priv = n.media.filter((x) => privateMedia(x.url)), media = n.media.filter((x) => !privateMedia(x.url));
   const imgs = media.filter((x) => x.kind === "image");
+  const vis = media.filter((x) => x.kind === "image" || x.kind === "video");   // images and videos share one grid
   const addMedia = (at) => {
     const out = [];
-    if (imgs.length > 1) out.push(imageGrid(imgs, it));
-    for (const m of media) {
-      if (m.kind === "audio") out.push(audioBox(m.url));
-      else if (m.kind === "video" || imgs.length === 1) out.push(mediaBox(m, it));
-    }
+    if (vis.length === 1) out.push(mediaBox(vis[0], it));        // a single picture or video keeps its own full player
+    else if (vis.length > 1) out.push(mediaGrid(vis, it));       // two or more go in the WhatsApp-style grid
+    for (const m of media) if (m.kind === "audio") out.push(audioBox(m.url));
     if (priv.length) out.push(mediaNote(priv.length === 1 ? "תמונה לא מוצגת: היא שמורה בחשבון Google של מי שפרסם אותה, ורק הוא יכול לפתוח אותה."
       : `${priv.length} תמונות לא מוצגות: הן שמורות בחשבון Google של מי שפרסם אותן, ורק הוא יכול לפתוח אותן.`));
     at ? at.replaceWith(...out) : col.append(...out);
@@ -3513,6 +3578,10 @@ async function showWhatsNew() {
 //          { set: "key", on: value }  -> a setting switch (S[key] === on)
 // Keep ~1-4 short items per release, newest first. The newest entry's version is what marks the box seen.
 const WHATSNEW = [
+  { ver: "0.3.135", items: [
+    { title: "רשת מדיה בסגנון וואטסאפ", note: "תמונות וסרטונים של ידיעה מופיעים ברשת מסודרת, גם כמה ביחד. לחיצה פותחת גלריה גדולה עם רצועת תמונות למעבר מהיר בין כולם" },
+    { title: "תוקן נגן \"כל רגע\"", note: "הסרטונים של כל רגע - רגעים חזרו להתנגן" },
+  ] },
   { ver: "0.3.134", items: [
     { title: "הורדת סרטונים חזרה לנגן", note: "כפתור הורדה בפקדי הסרטון, להורדת הקובץ למחשב" },
     { title: "המשך מהמהירות האחרונה", note: "כל סרטון או שמע מתחיל במהירות שבה ניגנת לאחרונה, במקום במהירות ברירת המחדל", apply: { set: "rememberRate", on: true } },
@@ -3829,7 +3898,7 @@ $("#resetAll").addEventListener("click", (e) => {
 $("#setVidBig").addEventListener("click", () => { S.vidBig = !vidBig(); saveSettings(); buildSettings(); });
 $("#setAutoplay").addEventListener("click", () => {
   S.autoplay = S.autoplay === false; saveSettings(); buildSettings();
-  if (!S.autoplay) document.querySelectorAll("video").forEach((v) => { if (!v.controls) v.pause(); });
+  if (!S.autoplay) document.querySelectorAll("video").forEach((v) => { if (!v.controls) { v._hold = true; v.pause(); } });
 });
 $("#setSound").addEventListener("click", () => {
   S.autoSound = S.autoSound !== true; saveSettings(); buildSettings();
@@ -4680,27 +4749,60 @@ const videoObserver = new IntersectionObserver((entries) => {
       if (!v.paused || v.controls || S.autoplay === false || sv("svVid")) continue;   // data saver: one frame only, the video on a click
       if (!v.getAttribute("src") && !v._hls) setVid(v, v.dataset.src);   // HLS attaches here (lazy); a plain file was set by nearObserver
       v.muted = !S.autoSound || [...document.querySelectorAll("video")].some((o) => o !== v && !o.paused && !o.muted);
-      v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
-    } else if (!v.paused) v.pause();
+      tryPlay(v);
+    } else if (!v.paused) { v._hold = true; v.pause(); }
   }
 }, { threshold: [0, 0.6] });
 
 // ---------- lightbox / toast ----------
+// gallery: the media shown in the big window, {kind, url}. One at a time, with a filmstrip under it (flex column,
+// so the strip never overlaps the picture or video) that reaches every item, the hidden ones included.
 let gallery = [], galleryAt = 0;
-// caps: the item each picture belongs to (one for all, or one per picture): its text shows under the picture.
+// caps: the item each media belongs to (one for all, or one each): its text shows under the picture.
 let lbCaps = [];
-// A video in the same big window (Display setting "video in a big window"): no arrows, count or caption.
+// A strip thumbnail loads its first frame only as it nears the view (a post of 100 videos must not fetch all at once).
+const stripIO = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const v = e.target; if (v.dataset.src && !v.getAttribute("src")) v.src = v.dataset.src; stripIO.unobserve(v); } }, { rootMargin: "300px" });
+// A single video in the big window (Display setting "video in a big window"): no arrows, count, strip or caption.
 function openVideo(url) {
-  pauseAll();
+  pauseAll(); gallery = [];
+  $("#lightbox").classList.remove("multi", "strip");
   const v = $("#lbVid"); $("#lbImg").hidden = true; $("#lbCap").hidden = true; $("#lbCount").textContent = "";
-  v.hidden = false; v.dataset.src = url; setVid(v, url); v.playbackRate = S.vidRate || 1; v.play().catch(() => {}); attachControls(v, $("#lightbox"));
-  $("#lightbox").classList.add("show", "vid"); $("#lightbox").classList.remove("multi"); $("#lbClose").focus();
+  v.hidden = false; v.dataset.src = url; setVid(v, url); v.playbackRate = S.vidRate || 1; tryPlay(v); attachControls(v, $("#lbStage"));
+  $("#lightbox").classList.add("show", "vid"); $("#lbClose").focus();
 }
+// Pictures only (one picture, or the status screen's pictures).
 function openLightbox(urls, at = 0, caps = null) {
-  $("#lightbox").classList.remove("vid"); $("#lbImg").hidden = false;
-  gallery = [].concat(urls); galleryAt = at; lbCaps = Array.isArray(caps) ? caps : gallery.map(() => caps); showGallery();
-  $("#lightbox").classList.add("show"); $("#lightbox").classList.toggle("multi", gallery.length > 1); $("#lbClose").focus();
+  const arr = [].concat(urls).map((u) => ({ kind: "image", url: u }));
+  lbCaps = Array.isArray(caps) ? caps : arr.map(() => caps);
+  openMedia(arr, at);
 }
+// Pictures and videos together, from a post's media grid; the post is the caption for them all.
+function openMediaGallery(items, at = 0, of = null) {
+  const arr = items.map((m) => ({ kind: m.kind === "video" ? "video" : "image", url: m.url.split("#")[0] }));
+  lbCaps = arr.map(() => of);
+  openMedia(arr, at);
+}
+function openMedia(arr, at) {
+  gallery = arr; galleryAt = at;
+  $("#lightbox").classList.remove("vid");
+  buildStrip();
+  $("#lightbox").classList.toggle("multi", gallery.length > 1);
+  $("#lightbox").classList.toggle("strip", gallery.length > 1);
+  showGallery();
+  $("#lightbox").classList.add("show"); $("#lbClose").focus();
+}
+function buildStrip() {
+  const s = $("#lbStrip"); s.replaceChildren();
+  if (gallery.length < 2) return;
+  gallery.forEach((m, i) => {
+    const t = el("button", "th" + (m.kind === "video" ? " vid" : "")); t.dataset.i = i;
+    if (m.kind === "video") { const v = el("video"); v.dataset.src = m.url + "#t=0.1"; v.preload = "metadata"; v.muted = true; v.playsInline = true; stripIO.observe(v); t.append(v); }
+    else { const im = el("img"); im.loading = "lazy"; im.src = m.url; t.append(im); }
+    t.addEventListener("click", (e) => { e.stopPropagation(); if (i !== galleryAt) step(0, i); });
+    s.append(t);
+  });
+}
+$("#lbStrip").addEventListener("click", (e) => e.stopPropagation());
 function showCaption() {
   const it = lbCaps[galleryAt], box = $("#lbCap");
   box.hidden = !it; box.classList.remove("open"); box.replaceChildren();
@@ -4712,17 +4814,34 @@ function showCaption() {
   box.hidden = !n.title && !n.body;
 }
 $("#lbCap").addEventListener("click", (e) => { e.stopPropagation(); $("#lbCap").classList.toggle("open"); });
-function showGallery() { zoomTo(1); showCaption(); $("#lbImg").src = gallery[galleryAt]; $("#lbCount").textContent = gallery.length > 1 ? `${galleryAt + 1} / ${gallery.length}` : ""; }
-function step(d) { if (gallery.length < 2 || $("#lightbox").classList.contains("vid")) return; vt(() => { galleryAt = (galleryAt + d + gallery.length) % gallery.length; showGallery(); }, d, "lb"); }
+function clearLbVid() { const v = $("#lbVid"); if (!v.hidden) { v._ctl?.destroy(); v.pause(); clearVid(v); v.hidden = true; } }
+function showGallery() {
+  $("#lbCount").textContent = gallery.length > 1 ? `${galleryAt + 1} / ${gallery.length}` : "";
+  [...$("#lbStrip").children].forEach((t) => t.classList.toggle("on", +t.dataset.i === galleryAt));
+  $("#lbStrip").querySelector(".th.on")?.scrollIntoView({ inline: "center", block: "nearest" });
+  const m = gallery[galleryAt] || { kind: "image", url: "" };
+  clearLbVid();
+  if (m.kind === "video") {
+    // The video's own controls sit at the stage bottom (above the strip), so the caption stays out of their way.
+    $("#lbCap").hidden = true; $("#lbImg").hidden = true;
+    const v = $("#lbVid"); v.hidden = false; v.dataset.src = m.url; setVid(v, m.url); v.playbackRate = S.vidRate || 1; tryPlay(v); attachControls(v, $("#lbStage"));
+  } else {
+    showCaption(); $("#lbImg").hidden = false; zoomTo(1); $("#lbImg").src = m.url;
+  }
+}
+// to != null: jump straight to that index (a filmstrip tap); otherwise move by d.
+function step(d, to) {
+  if (gallery.length < 2) return;
+  vt(() => { galleryAt = to != null ? to : (galleryAt + d + gallery.length) % gallery.length; showGallery(); }, d || 1, "lb");
+}
 function closeLightbox() {
-  $("#lightbox").classList.remove("show"); zoomTo(1);
-  const v = $("#lbVid"); if (!v.hidden) { v._ctl?.destroy(); v.pause(); clearVid(v); v.hidden = true; }
+  $("#lightbox").classList.remove("show", "strip", "vid"); zoomTo(1); clearLbVid();
 }
 // RTL: the "next" arrow sits on the left.
 $("#lbNext").addEventListener("click", (e) => { e.stopPropagation(); step(1); });
 $("#lbPrev").addEventListener("click", (e) => { e.stopPropagation(); step(-1); });
 $("#lbImg").addEventListener("click", (e) => e.stopPropagation());
-$("#lbVid").addEventListener("click", (e) => { e.stopPropagation(); const v = e.currentTarget; if (v._ctl) { if (v.ended) v.currentTime = 0; v.paused ? v.play() : v.pause(); } });
+$("#lbVid").addEventListener("click", (e) => { e.stopPropagation(); const v = e.currentTarget; if (v._ctl) { if (v.ended) v.currentTime = 0; v.paused ? tryPlay(v) : (v._hold = true, v.pause()); } });
 // Zoom: the wheel (or a touchpad pinch) around the pointer, double click 1x / 2.5x, drag to move a zoomed picture.
 let zs = 1, zx = 0, zy = 0, drag = null;
 function zoomTo(z, cx = innerWidth / 2, cy = innerHeight / 2) {
@@ -5382,7 +5501,7 @@ function toast(msg) {
 // ---------- open / close of the board ----------
 // Back within keepSec and fewer than keepItems new items: stay where you were. Otherwise jump to the newest.
 let hiddenAt = 0;
-const pauseAll = () => document.querySelectorAll("video, audio").forEach((m) => m.pause());
+const pauseAll = () => document.querySelectorAll("video, audio").forEach((m) => { m._hold = true; m.pause(); });
 // Memory: once the board has been closed longer than the remember window, the feed would jump to the newest
 // anyway, so drop every post, image and video now and rebuild from the cache (instant) on the next open.
 let released = false, releaseTimer = 0;
@@ -5407,7 +5526,7 @@ document.addEventListener("visibilitychange", async () => {
   if (hiddenAt && (Date.now() - hiddenAt > S.keepSec * 1000 || pending.length >= S.keepItems)) jumpToNewest();
 });
 addEventListener("pagehide", pauseAll);
-addEventListener("blur", () => document.querySelectorAll("video").forEach((v) => { if (v.muted || !v.controls) v.pause(); }));
+addEventListener("blur", () => document.querySelectorAll("video").forEach((v) => { if (v.muted || !v.controls) { v._hold = true; v.pause(); } }));
 
 // ---------- boot ----------
 new IntersectionObserver((e) => { if (e[0].isIntersecting) loadMore(); }, { root: scroller, rootMargin: "800px" }).observe($("#sentinel"));

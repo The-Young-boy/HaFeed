@@ -36,6 +36,8 @@ createServer(async (req, res) => {
       if (q.has("b")) args.push("--data-raw", q.get("b"));
       const r = await curl([...args, target]);
       res.writeHead(r.status, { "content-type": r.type }).end(r.body);
+    } else if (u.pathname === "/winfeed/hls.js") {
+      res.writeHead(200, { "content-type": "application/javascript; charset=utf-8" }).end(await readFile(new URL("../src/hls.light.min.js", import.meta.url))); // the provider serves this from the exe in the board
     } else if (u.pathname === "/winfeed/copyfile") {
       res.writeHead(501, { "content-type": "text/plain; charset=utf-8" }).end("רק בלוח"); // the provider does this in the board
     } else if (u.pathname === "/winfeed/notify" || u.pathname === "/winfeed/log") {

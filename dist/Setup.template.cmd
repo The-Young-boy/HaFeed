@@ -464,11 +464,12 @@ function Read-State {
 
 function Show-Home {
     Read-State
+    $wm = $State.Win11 -and -not $State.Widgets   # the widgets board itself is missing - install it before the feed
     Show-Page 'PageHome'
     $ui.BtnPrimary.Visibility = 'Visible'
     $ui.Chips.Children.Clear(); $ui.Plan.Children.Clear()
     [void]$ui.Chips.Children.Add((New-Chip $State.Win11 $(if ($State.Win11) { 'Windows 11' } else { 'נדרש Windows 11 22H2 ומעלה' })))
-    [void]$ui.Chips.Children.Add((New-Chip $State.Widgets $(if ($State.Widgets) { "לוח הווידג'טים מותקן" } else { "לוח הווידג'טים חסר" })))
+    [void]$ui.Chips.Children.Add((New-Chip $(if ($State.Widgets) { $true } elseif ($State.Win11) { $null } else { $false }) $(if ($State.Widgets) { "לוח הווידג'טים מותקן" } elseif ($State.Win11) { "לוח הווידג'טים חסר, יותקן" } else { "לוח הווידג'טים חסר" })))
     if ($State.PolicyOff) { [void]$ui.Chips.Children.Add((New-Chip $null "מדיניות במחשב מכבה את הווידג'טים, תיפתח")) }
     else { [void]$ui.Chips.Children.Add((New-Chip $(if ($State.Taskbar) { $true } else { $null }) $(if ($State.Taskbar) { "הכפתור בשורת המשימות דלוק" } else { "הכפתור בשורת המשימות כבוי, יודלק" }))) }
     [void]$ui.Chips.Children.Add((New-Chip $(if ($State.Open) { $true } else { $null }) $(if ($State.Open) { 'פידים של צד שלישי פתוחים' } else { 'פידים של צד שלישי סגורים' })))
@@ -476,6 +477,7 @@ function Show-Home {
     if ($script:Latest) { [void]$ui.Chips.Children.Add((New-Chip $true "גרסה חדשה יותר ב-GitHub: $($script:Latest)")) }
 
         $prep = 'מיקרוסופט מאפשרת להחליף את החדשות בלוח רק באירופה. המתקין מוסיף את האזור שלך לשלושה כללים בקובץ ההגדרות האזוריות של Windows (ושומר עותק של המקור), ומאשר את החתימה של הפיד. בונוס: קישורים מהלוח ייפתחו בדפדפן שלך ולא ב-Edge.'
+    if ($wm) { [void](New-Row $ui.Plan 0xE8FD "לוח הווידג'טים" 'רכיב של Windows שמציג את הלוח, חסר במחשב. יותקן ממיקרוסופט (ברוב המקרים מיידי, בלי הורדה).') }
     [void](New-Row $ui.Plan 0xE7EF 'הכנת Windows' $(if ($State.Open -and $State.Trusted) { 'כבר מוכן במחשב הזה.' } else { "$prep תופיע בקשה לאישור מנהל." }))
     [void](New-Row $ui.Plan 0xE896 'Windows App Runtime' $(if ($State.Runtime) { 'רכיב של מיקרוסופט שהפיד צריך. כבר מותקן.' } else { 'רכיב של מיקרוסופט שהפיד צריך. יורד ישירות ממיקרוסופט (כ-60MB).' }))
     $feed = 'רכיב קטן שמציג בלוח את הידיעות, התמונות והסרטונים, ומוסיף ווידג''טים והתראות. צורך כ-5MB זיכרון.'
@@ -483,8 +485,9 @@ function Show-Home {
     [void](New-Row $ui.Plan 0xE789 'הפיד' $feed -Last)
 
     $ui.HomeNote.Text = 'אחרי עדכון גדול של Windows, ייתכן שהקובץ יחזור למקור והפיד ייעלם מהלוח. אם זה קורה, מריצים את הקובץ הזה שוב.'
-    $ui.BtnPrimary.IsEnabled = $State.Win11 -and $State.Widgets
-    $ui.BtnPrimary.Content = if (-not $State.Pkg) { 'התקנה' } elseif (-not $State.Open) { 'תיקון' } else { 'התקנה מחדש' }
+    $ui.BtnPrimary.IsEnabled = $State.Win11
+    $ui.BtnPrimary.Content = if ($wm) { "התקנת לוח הווידג'טים" } elseif (-not $State.Pkg) { 'התקנה' } elseif (-not $State.Open) { 'תיקון' } else { 'התקנה מחדש' }
+    $script:Next = if ($wm) { 'getwidgets' } else { 'install' }
     $ui.BtnSecondary.Visibility = if ($State.Pkg -or (Test-Path "$Policy.orig")) { 'Visible' } else { 'Collapsed' }
     $ui.BtnSecondary.Content = 'הסרה'
     $ui.BtnClose.Content = 'סגירה'
@@ -571,6 +574,19 @@ $Worker = {
             }
             # הלוח קורא את רשימת הפידים מחדש כשהוא עולה.
             Get-Process Widgets, WidgetBoard -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        } elseif ($Mode -eq 'widgets') {
+            # The widgets board itself (Microsoft's Web Experience Pack) is missing. Three tries, cheapest first.
+            Step 0 'run' 'בודק...'
+            $has = { [bool](Get-AppxPackage MicrosoftWindows.Client.WebExperience -ErrorAction SilentlyContinue) }
+            # 1. Re-register a package that is staged on the PC but not installed for this user: instant, no download.
+            if (-not (& $has)) { try { Add-AppxPackage -RegisterByFamilyName -MainPackage 'MicrosoftWindows.Client.WebExperience_cw5n1h2txyewy' -ErrorAction Stop } catch { } }
+            # 2. Still missing (it was fully removed): download it from the Store with winget.
+            if (-not (& $has) -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+                Step 0 'run' 'מוריד ומתקין ממיקרוסופט...'
+                try { & winget install --id 9MSSGKG348SP --source msstore --accept-package-agreements --accept-source-agreements --disable-interactivity 2>&1 | Out-Null } catch { }
+            }
+            if (& $has) { Step 0 'ok' "לוח הווידג'טים הותקן." }
+            else { $Sync.NeedStore = $true; Step 0 'ok' 'נפתחת חנות Microsoft כדי להתקין משם.' }   # 3. manual from the Store (the done page opens it)
         } else {
             Step 0 'run'
             $p = Get-AppxPackage $PkgName
@@ -598,7 +614,10 @@ function Start-Work($mode) {
     Show-Page 'PageWork'
     $ui.Steps.Children.Clear(); $ui.WorkError.Visibility = 'Collapsed'; $ui.Prog.Value = 0
     $ui.BtnPrimary.Visibility = 'Collapsed'; $ui.BtnSecondary.Visibility = 'Collapsed'; $ui.BtnClose.IsEnabled = $false
-    $rows = if ($mode -eq 'install') {
+    $rows = if ($mode -eq 'widgets') {
+        $ui.WorkTitle.Text = "מתקין את לוח הווידג'טים"
+        ,(New-Row $ui.Steps 0xE8FD "לוח הווידג'טים" 'מתקין...' -Last)
+    } elseif ($mode -eq 'install') {
         $ui.WorkTitle.Text = 'מתקין את הפיד'
         (New-Row $ui.Steps 0xE7EF 'הכנת Windows' 'ממתין לאישור מנהל...'),
         (New-Row $ui.Steps 0xE896 'Windows App Runtime' 'ממתין...'),
@@ -677,6 +696,18 @@ function Show-Done($mode) {
         Add-GuideStep ($n++) "רוצים גם ווידג'טים?" "בלוח לוחצים על + , בוחרים ""הפיד"", ומוסיפים מבזקים, ערוץ או פיד, או כותרת ראשית."
         $ui.BtnPrimary.Content = if ($restart) { 'הפעלה מחדש עכשיו' } else { "פתיחת הווידג'טים" }
         $script:Next = if ($restart) { 'restart' } else { 'widgets' }
+    } elseif ($mode -eq 'widgets') {
+        if ($Sync.NeedStore) {
+            try { Start-Process 'ms-windows-store://pdp/?productid=9MSSGKG348SP' } catch { }
+            $ui.DoneTitle.Text = "התקנת לוח הווידג'טים"
+            $ui.DoneText.Text = "לא הצלחתי להתקין אוטומטית. נפתחה חנות Microsoft - לחצו ""קבל"" כדי להתקין את לוח הווידג'טים, ואז חזרו לכאן ולחצו ""המשך""."
+        } else {
+            $ui.DoneTitle.Text = "לוח הווידג'טים הותקן"
+            $ui.DoneText.Text = 'אפשר להמשיך בהתקנת הפיד.'
+        }
+        $ui.BtnPrimary.Content = 'המשך'; $script:Next = 'home'
+        $ui.BtnClose.Content = 'סגירה'
+        return
     } else {
         $ui.DoneTitle.Text = 'הפיד הוסר'
         $ui.DoneText.Text = if ($restart) { 'קובץ ההגדרות האזוריות חזר למקור. אחרי הפעלה מחדש, הלוח יחזור להיות כמו שהיה.' } elseif ($Sync.KeptForLuach) { 'קובץ ההגדרות האזוריות נשאר פתוח, כי "הלוח" מותקן במחשב וצריך אותו.' } else { 'לא נשאר במחשב שום דבר מהפיד.' }
@@ -708,7 +739,8 @@ function Show-Uac($mode) {
 $script:Next = 'install'
 $ui.BtnPrimary.Add_Click({
     switch ($script:Next) {
-        'install' { if ($State.Open -and $State.Trusted) { Start-Work 'install' } else { Show-Uac 'install' } }
+        'install'    { if ($State.Open -and $State.Trusted) { Start-Work 'install' } else { Show-Uac 'install' } }
+        'getwidgets' { Start-Work 'widgets' }
         'elevate' { $script:Next = 'install'; Start-Work $script:After }
         'home'    { $script:Next = 'install'; Show-Home }
         'restart' { shutdown.exe /r /t 5; $win.Close() }
@@ -722,7 +754,12 @@ $ui.BtnClose.Add_Click({ if ($script:Next -eq 'elevate') { $script:Next = 'insta
 # ---------- /quiet: כל ההתקנה בלי חלון, לטכנאים ----------
 # The same steps as the button, in this process; the window is built above but never shown.
 if ($env:HZ_MODE -eq 'quiet') {
-    $Sync.Clear(); $Sync.Open = Test-PolicyOpen; $Sync.HasBackup = Test-Path "$Policy.orig"; $Sync.Trusted = Test-Trusted; $Sync.PolicyOff = Test-WidgetsPolicyOff
+    $reset = { $Sync.Clear(); $Sync.Open = Test-PolicyOpen; $Sync.HasBackup = Test-Path "$Policy.orig"; $Sync.Trusted = Test-Trusted; $Sync.PolicyOff = Test-WidgetsPolicyOff }
+    & $reset
+    # The widgets board itself missing: install it first (re-register / winget), then the feed.
+    if ($build -ge 22621 -and -not (Get-AppxPackage MicrosoftWindows.Client.WebExperience -ErrorAction SilentlyContinue)) {
+        & $Worker $Sync $Self $PkgName 'widgets'; Write-Log "quiet widgets: $($Sync.Result) store=$($Sync.NeedStore)"; & $reset
+    }
     & $Worker $Sync $Self $PkgName 'install'
     Write-Log "quiet install: $($Sync.Result) $($Sync.Error)"
     exit $(if ($Sync.Result -ne 'ok') { 1 } elseif ($Sync.Restart) { 3010 } else { 0 })

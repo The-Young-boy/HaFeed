@@ -24,6 +24,9 @@ const CLSID: &str = match option_env!("HZ_CLSID") { Some(s) => s, None => "5D2F8
 // The widgets' class (widgets.rs), registered by the same process.
 const WCLSID: &str = match option_env!("HZ_WCLSID") { Some(s) => s, None => "53219DDD-D127-43D1-8F2A-E0137971AFAF" };
 const PAGE: &str = include_str!("feed.html");
+// hls.js is bundled, not fetched from a CDN: the proxy to cdnjs failed on some machines (loadHls FAIL), so kore's
+// HLS videos never played. Served locally from /winfeed/hls.js, it always loads.
+const HLS: &str = include_str!("hls.light.min.js");
 
 #[link(name = "ole32")]
 unsafe extern "system" {
@@ -119,6 +122,9 @@ impl IFeedResourceProvider_Impl for Provider_Impl {
         // The board keeps the page alive across openings; the page polls this to reload itself after a deploy.
         if uri.contains("/winfeed/version") {
             return args.SetResponse(&response(page_hash().as_bytes(), "text/plain")?);
+        }
+        if uri.contains("/winfeed/hls.js") {
+            return args.SetResponse(&response(HLS.as_bytes(), "application/javascript; charset=utf-8")?);
         }
         // Other sites refuse cross-origin reads, so the page asks us to fetch them:
         // /winfeed/proxy?u=<url>[&m=POST&b=<body>&t=<body type>][&h=<Name: value>]...
