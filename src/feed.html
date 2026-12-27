@@ -204,6 +204,10 @@ a:hover { text-decoration: underline; }
 .media.grid .cell .gplay svg { width: 18px; height: 18px; fill: #fff; }
 .media.grid .cell.more-n .more-lbl { position: absolute; inset: 0; display: grid; place-items: center; direction: ltr; background: rgba(0,0,0,.5); color: #fff; font-size: clamp(16px, 6vw, 30px); font-weight: 700; z-index: 1; }
 .media video { background: #000; object-fit: contain; cursor: pointer; }
+/* Fullscreen (dblclick requestFullscreen on the .media box): the 520px cap left the video small with a dark band
+   below it. Fill the screen instead and center the video. */
+.media:fullscreen { display: flex; align-items: center; justify-content: center; background: #000; }
+.media:fullscreen video, .media:fullscreen img { max-height: none; width: 100%; height: 100%; object-fit: contain; }
 .vbadge {
   position: absolute; bottom: 10px; right: 10px;
   display: flex; align-items: center; gap: 6px;
@@ -322,6 +326,9 @@ a:hover { text-decoration: underline; }
   background: rgba(0,0,0,.975); opacity: 0; pointer-events: none; transition: opacity .2s;
 }
 .lightbox.show { opacity: 1; pointer-events: auto; }
+/* The widgets-board WebView does not always let a fixed overlay fill its height, so the page's light
+   background shows as a white band under the video. Darken the page itself while the lightbox is open. */
+html:has(#lightbox.show), html:has(#lightbox.show) body { background: #000; }
 .lightbox #lbClose { z-index: 2; }   /* above the stage, else the full-bleed video paints over the close button */
 /* The media area and the filmstrip are stacked (flex column), so the strip never overlaps the picture or video. */
 /* flex, not grid: a grid's place-items:center makes the absolute controls bar shrink to its content (the buttons
@@ -358,6 +365,27 @@ a:hover { text-decoration: underline; }
 .lb-cap.open .txt { display: block; }
 .lb-cap .txt b { display: block; }
 .lightbox:has(.lb-cap:not([hidden])) .count { bottom: auto; top: 18px; }
+
+/* ---------- PDF ---------- */
+.pdf-card { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; margin-top: 8px; padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised); color: var(--text); cursor: pointer; }
+.pdf-card:hover { background: var(--bg-hover); }
+.pdf-card .pdf-ic { flex: none; width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.pdf-card .pdf-ic svg { width: 23px; height: 23px; fill: currentColor; }
+.pdf-card .pdf-txt { flex: 1; min-width: 0; }
+.pdf-card .pdf-txt b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-card .pdf-txt small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-card .pdf-go { flex: none; color: var(--muted); }
+.pdf-card .pdf-go svg { width: 17px; height: 17px; fill: currentColor; }
+
+.pdfview { position: fixed; inset: 0; z-index: 55; background: var(--bg); display: none; flex-direction: column; }
+.pdfview.show { display: flex; }
+.pdfview .pv-top { flex: none; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--bg-raised); }
+.pdfview .pv-top button { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--text); }
+.pdfview .pv-top button:hover { background: var(--bg-hover); }
+.pdfview .pv-top button svg { width: 20px; height: 20px; fill: currentColor; }
+.pdfview .pv-title { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdfview .pv-sp { flex: 1; }
+.pdfview .pv-frame { flex: 1; width: 100%; border: 0; background: #fff; }
 
 .toast {
   position: fixed; bottom: 18px; left: 50%; translate: -50% 20px; opacity: 0; z-index: 60;
@@ -513,8 +541,9 @@ input[type=range].bar:focus-visible::-webkit-slider-thumb { outline: 2px solid v
 .post .read-here { margin-top: 6px; }
 /* Same news from more channels: the fuller one stays, with the others named under it. */
 .also { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
-.also a { color: var(--muted); text-decoration: underline dotted; text-underline-offset: 3px; }
-.also a:hover { color: var(--text); }
+.also a, .also button { color: var(--muted); background: none; border: 0; font: inherit; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.also a:hover, .also button:hover, .also button[aria-expanded="true"] { color: var(--text); }
+.also-open { margin: 2px 0 6px; }
 /* Text only (advanced): pictures and videos wait behind a button. */
 .media-btn { margin-top: 8px; }
 /* Highlighted words (advanced). */
@@ -1389,6 +1418,7 @@ const ICON = {
   smile: "M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2zm-3.5 8a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm7 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 17.5c2.3 0 4.3-1.4 5.1-3.5H6.9c.8 2.1 2.8 3.5 5.1 3.5zM19 2v3h3v2h-3v3h-2V7h-3V5h3V2h2z",
   bookmark: "M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15-5-2.18L7 18V5h10v13z",
   download: "M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z",
+  pdf: "M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 12.5h8V14H8v-1.5zm0 3h8V17H8v-1.5zm0 3h5V20H8v-1.5z",
   sound: "M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z",
   clock: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z",
   chevStart: "M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z",
@@ -1469,7 +1499,7 @@ const SOURCES = [
   { id: "avodot", name: "עבודות איכות לחרדים", cat: "economy", kind: "chat", variant: "chatfree", base: "https://avodot-eichut.chatfree.app", login: true,
     logo: "https://hel1.your-objectstorage.com/chatfree-avodot-eichut/0f/c5/0fc5602f27293468f16390b53b17f4f0fdbf4698c87d9478c1d053a00c46aca8" },
 
-  { id: "bazaar", name: "בזאר המציאות", cat: "deals", kind: "chat", base: "https://aliexpress.thechats.click", on: true,
+  { id: "bazaar", name: "בזאר המציאות", cat: "deals", kind: "chat", base: "https://aliexpress.thechats.click",
     logo: "https://cdn.thechats.click/54/67/5467d189e25c39f14108f0547288e8727733262087cc4156e809a2e978a73307.png" },
   { id: "myali", name: "My ali", note: "קופונים וקישורים לאלי אקספרס", cat: "deals", kind: "chat", variant: "chatfree", base: "https://myali.chatfree.app",
     logo: "https://myali.chatfree.app/api/files/fe1602faec13f43853b450f082b1223bb794d390" },
@@ -1926,10 +1956,13 @@ function normalize(raw, base) {
   let quote = null;   // a reply quotes an earlier item: [quote-embedded#](<id>@<start of its text>)
   const abs = (ref) => (ref && ref.startsWith("/") && base ? base + ref : ref);
   let text = (raw || "").replace(/\[quote-embedded#\]\((\d+)@([^)]*)\)/g, (_, id, q) => { try { q = decodeURIComponent(q); } catch {} quote = { id: +id, text: q }; return " "; });
-  text = text.replace(/\[(image|video|audio)-embedded#\]\(([^)]*)\)/gi, (_, kind, ref) => {
-    const url = allowed(abs(ref)); if (url) media.push({ kind: kind.toLowerCase(), url, size: size(ref) }); return " ";
+  // The #WxH may sit in the label ([image-embedded#1309x1200](url), chatfree's newer form) or in the url (#WxH).
+  text = text.replace(/\[(image|video|audio)-embedded(#[^\]]*)?\]\(([^)]*)\)/gi, (_, kind, label, ref) => {
+    const url = allowed(abs(ref)); if (url) media.push({ kind: kind.toLowerCase(), url, size: size(ref) || size(label) }); return " ";
   });
   text = text.replace(/!\[[^\]]*\]\(([^)]*)\)/g, (_, ref) => { const url = allowed(abs(ref)); if (url) media.push({ kind: "image", url, size: size(ref) }); return " "; });
+  // A PDF link, e.g. [לקריאה](https://.../paper.pdf): its own viewer, not a bare link in the text.
+  text = text.replace(/\[([^\]\n]*)\]\((https?:\/\/[^)\s]*\.pdf(?:[?#][^)\s]*)?)\)/gi, (_, label, href) => { const url = allowed(href); if (url) media.push({ kind: "pdf", url, label: (label || "").replace(/\*/g, "").trim() }); return " "; });
   text = text.replace(/\[([^\]\n]*)\]\(([^)]*)\)/g, (_, label, href) => (/^https?:/.test(href) && label !== href ? `${label} ${href}` : label));
   text = decode(text.replace(/<\/?[a-zA-Z][^>]{0,200}>/g, ""));
   let title = "";
@@ -1947,8 +1980,16 @@ const KNOWN_CUTS = [
   { src: "musiconline", text: "אהבתם? שימו לייק" },
   { src: "musiconline", text: "לשליחת תוכן ולפרסום באתר - m@musiconline.co.il" },
   { src: "musiconline", text: "הרשמו כעת לערוץ היוטיוב הרשמי של מיוזיק אונליין!" },
+  // zucher's footer: "---" then these three lines. The "---" is popped automatically once the lines below it go.
+  { src: "zucher", text: "לשמיעת הודעות חייגו 0772660976" },
+  { src: "zucher", text: "או חפשו בגוגל" },
+  { src: "zucher", text: "ישיב'ע זוכע'ר" },
 ];
-if (!S.cutsSeeded) { S.cuts = [...KNOWN_CUTS, ...(S.cuts || [])]; S.cutsSeeded = true; delete S.keepSig; }
+// Merge known cuts by presence (not seed-once), so new ones reach installs that were already seeded.
+// ponytail: a known cut a user deleted comes back on reload - fine for curated channel footers.
+S.cuts = S.cuts || [];
+for (const c of KNOWN_CUTS) if (!S.cuts.some((r) => r.src === c.src && r.text === c.text)) S.cuts.push(c);
+delete S.keepSig; delete S.cutsSeeded;
 // A line a cut touched goes if only a link or symbols are left; then a separator left at the end goes too.
 const leftover = (l) => !l.replace(/https?:\/\/\S+/g, "").replace(/[^\p{L}\p{N}]+/gu, "");
 function applyCuts(srcId, n) {
@@ -2057,6 +2098,39 @@ function clearVid(v) {
   if (v._hls) { try { v._hls.destroy(); } catch {} v._hls = null; }
   v.removeAttribute("src"); v.load();
 }
+
+// ---------- PDF ----------
+// The WebView's own PDF engine (pdfium) renders the pages, inside an overlay framed in the feed's design. pdf.js
+// scrambled some Hebrew pages; pdfium gets them right. The iframe loads the file directly (an iframe needs no CORS,
+// and pdfium streams it with range requests), the same way the videos load from the channel's CDN.
+function pdfCard(m) {
+  const card = el("button", "pdf-card");
+  const ic = el("span", "pdf-ic"); ic.innerHTML = svg(ICON.pdf); card.append(ic);
+  const txt = el("div", "pdf-txt");
+  const name = (m.label && m.label.replace(/\s+/g, " ").trim().length > 2) ? m.label.trim() : "מסמך PDF";
+  txt.append(el("b", null, name));
+  let fn = ""; try { fn = decodeURIComponent(m.url.split("#")[0].split("?")[0].split("/").pop() || ""); } catch {}
+  txt.append(el("small", null, fn || "PDF"));
+  card.append(txt);
+  const go = el("span", "pdf-go"); go.innerHTML = svg(ICON.maximize); card.append(go);
+  card.addEventListener("click", () => openPdf(m.url, name));
+  return card;
+}
+function openPdf(url, title) {
+  let v = $("#pdfview");
+  if (!v) {
+    v = el("div", "pdfview"); v.id = "pdfview";
+    v.innerHTML = `<div class="pv-top"><button class="pv-x" aria-label="סגירה">${svg(ICON.close)}</button><span class="pv-title"></span><span class="pv-sp"></span><button class="pv-dl" aria-label="הורדה">${svg(ICON.download)}</button></div><iframe class="pv-frame" title="PDF"></iframe>`;
+    document.body.append(v);
+    v.querySelector(".pv-x").addEventListener("click", closePdf);
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && v.classList.contains("show")) closePdf(); });
+  }
+  v.querySelector(".pv-title").textContent = title || "מסמך PDF";
+  v.querySelector(".pv-dl").onclick = () => { toast("מוריד..."); fetch("/winfeed/download?k=pdf&u=" + encodeURIComponent(url), { cache: "no-store" }).then((r) => r.text().then((t) => toast(r.ok ? `נשמר בהורדות: ${t}` : "ההורדה נכשלה"))).catch(() => toast("ההורדה נכשלה")); };
+  v.querySelector(".pv-frame").src = url.split("#")[0] + "#toolbar=0&navpanes=0&view=FitH";   // an iframe loads cross-origin directly (no CORS, native range requests), like the videos
+  v.classList.add("show");
+}
+function closePdf() { const v = $("#pdfview"); if (!v) return; v.classList.remove("show"); v.querySelector(".pv-frame").src = "about:blank"; }
 // Our own video controls, over the video, instead of the browser's. host = the element that goes fullscreen and holds the bar
 // (the .media box in the feed, #lightbox in the big window). One bar per <video>; destroy() tears it down.
 const DEFAULT_RATES = [1, 1.25, 1.5, 2];
@@ -2144,7 +2218,6 @@ function mediaBox(item, of) {
     // No size in the data: the box was empty until the picture came. The post grows to it (the picture's height
     // is what it added).
     if (!item.size) img.addEventListener("load", () => { const post = box.closest(".post"); if (post) growFrom(post, post.offsetHeight - img.offsetHeight); }, { once: true });
-    img.addEventListener("error", () => box.replaceWith(mediaNote("התמונה לא נטענה. ייתכן שהיא נמחקה מהאתר שלה.")));
     box.append(img);
   } else {
     // #t=0.1 makes the browser paint the first frame as a poster.
@@ -2194,7 +2267,6 @@ function cellPoster(m) {
     return v;
   }
   const img = el("img"); fadeIn_(img); img.loading = "lazy"; img.decoding = "async"; img.alt = ""; img.src = m.url;
-  img.addEventListener("error", () => { img.style.visibility = "hidden"; });
   return img;
 }
 function mediaTile(items, i, of) {
@@ -2459,6 +2531,7 @@ function render(it, fresh) {
     if (vis.length === 1) out.push(mediaBox(vis[0], it));        // a single picture or video keeps its own full player
     else if (vis.length > 1) out.push(mediaGrid(vis, it));       // two or more go in the WhatsApp-style grid
     for (const m of media) if (m.kind === "audio") out.push(audioBox(m.url));
+    for (const m of media) if (m.kind === "pdf") out.push(pdfCard(m));
     if (priv.length) out.push(mediaNote(priv.length === 1 ? "תמונה לא מוצגת: היא שמורה בחשבון Google של מי שפרסם אותה, ורק הוא יכול לפתוח אותה."
       : `${priv.length} תמונות לא מוצגות: הן שמורות בחשבון Google של מי שפרסם אותן, ורק הוא יכול לפתוח אותן.`));
     at ? at.replaceWith(...out) : col.append(...out);
@@ -2587,8 +2660,14 @@ async function loadMore() {
   } finally {
     if (st === stream) { loading = false; $("#loader").hidden = true; document.querySelectorAll("#feed .skeleton").forEach((s) => s.remove()); }
   }
-  // Keep the sentinel reachable: a short page in chat order would otherwise never trigger another load.
-  if (st === stream && !st.lanes.every((l) => l.done && !l.buf.length) && scroller.scrollHeight <= scroller.clientHeight + 40) loadMore();
+  // After loading, the sentinel may still be inside the observer's 800px margin (a short page - e.g. one-line
+  // breaking items - never pushed it out, so the IntersectionObserver gets no new crossing and never re-fires, and
+  // the feed looked stuck until a hard over-scroll). Keep loading while the sentinel is near the viewport (either
+  // end, so chat order works too), until it clears the margin or the lanes run out.
+  if (st === stream && !st.lanes.every((l) => l.done && !l.buf.length)) {
+    const s = $("#sentinel").getBoundingClientRect(), r = scroller.getBoundingClientRect();
+    if (s.top < r.bottom + 2500 && s.bottom > r.top - 2500) loadMore();
+  }
 }
 
 // Last screenful per tab, so reopening the board shows news instantly; the network refresh follows.
@@ -3578,6 +3657,9 @@ async function showWhatsNew() {
 //          { set: "key", on: value }  -> a setting switch (S[key] === on)
 // Keep ~1-4 short items per release, newest first. The newest entry's version is what marks the box seen.
 const WHATSNEW = [
+  { ver: "0.3.136", items: [
+    { title: "לראות את אותה ידיעה מערוץ אחר", note: "בידיעה שהופיעה בכמה ערוצים, לחיצה על שם הערוץ ב\"גם ב\" פותחת את הנוסח שלו מתחת לידיעה, במקום קישור שיוצא החוצה" },
+  ] },
   { ver: "0.3.135", items: [
     { title: "רשת מדיה בסגנון וואטסאפ", note: "תמונות וסרטונים של ידיעה מופיעים ברשת מסודרת, גם כמה ביחד. לחיצה פותחת גלריה גדולה עם רצועת תמונות למעבר מהיר בין כולם" },
     { title: "תוקן נגן \"כל רגע\"", note: "הסרטונים של כל רגע - רגעים חזרו להתנגן" },
@@ -4768,7 +4850,7 @@ function openVideo(url) {
   $("#lightbox").classList.remove("multi", "strip");
   const v = $("#lbVid"); $("#lbImg").hidden = true; $("#lbCap").hidden = true; $("#lbCount").textContent = "";
   v.hidden = false; v.dataset.src = url; setVid(v, url); v.playbackRate = S.vidRate || 1; tryPlay(v); attachControls(v, $("#lbStage"));
-  $("#lightbox").classList.add("show", "vid"); $("#lbClose").focus();
+  $("#lightbox").classList.add("show", "vid"); fitLightbox(); $("#lbClose").focus();
 }
 // Pictures only (one picture, or the status screen's pictures).
 function openLightbox(urls, at = 0, caps = null) {
@@ -4789,7 +4871,7 @@ function openMedia(arr, at) {
   $("#lightbox").classList.toggle("multi", gallery.length > 1);
   $("#lightbox").classList.toggle("strip", gallery.length > 1);
   showGallery();
-  $("#lightbox").classList.add("show"); $("#lbClose").focus();
+  $("#lightbox").classList.add("show"); fitLightbox(); $("#lbClose").focus();
 }
 function buildStrip() {
   const s = $("#lbStrip"); s.replaceChildren();
@@ -4836,7 +4918,18 @@ function step(d, to) {
 }
 function closeLightbox() {
   $("#lightbox").classList.remove("show", "strip", "vid"); zoomTo(1); clearLbVid();
+  const lb = $("#lightbox"); lb.style.top = ""; lb.style.height = "";
 }
+// The widgets-board WebView can report a short layout viewport, so a fixed overlay with inset:0 stops above
+// the window bottom - a white band under the video, and the video shrinks to fit the short box. visualViewport
+// reports the real visible box, so size the lightbox from it when it differs from the layout viewport.
+function fitLightbox() {
+  const lb = $("#lightbox"), vv = window.visualViewport;
+  if (vv && Math.abs(vv.height - innerHeight) > 1) { lb.style.top = vv.offsetTop + "px"; lb.style.height = vv.height + "px"; }
+  else { lb.style.top = ""; lb.style.height = ""; }
+  plog(`LBFIT inner=${innerHeight} doc=${document.documentElement.clientHeight} vv=${vv ? Math.round(vv.height) + "@" + Math.round(vv.offsetTop) : "-"} lbH=${Math.round(lb.getBoundingClientRect().height)}`);
+}
+window.visualViewport?.addEventListener("resize", () => { if ($("#lightbox").classList.contains("show")) fitLightbox(); });
 // RTL: the "next" arrow sits on the left.
 $("#lbNext").addEventListener("click", (e) => { e.stopPropagation(); step(1); });
 $("#lbPrev").addEventListener("click", (e) => { e.stopPropagation(); step(-1); });
@@ -4884,7 +4977,9 @@ function markWords(node) {
 // ---------- the same news from more channels ----------
 // Two items from different channels, at most 6 hours apart, whose words overlap (60% of the shorter one, 6
 // words at least) are one: the fuller one stays (more text, pictures count too), and the others are named
-// under it ("גם ב: ..."), each a link to its own item. Checked whenever items are added to the feed.
+// under it ("גם ב: ..."); clicking a channel opens its own item in place, under the line (a second click
+// closes it), like a quote. The item is already in hand (it was a feed post before the merge), so no reload.
+// Checked whenever items are added to the feed.
 const tokens = (p) => p._tok || (p._tok = (() => { const n = norm(p._item); return new Set(`${n.title} ${n.body}`.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 2).slice(0, 60)); })());
 const fuller = (p) => { const n = norm(p._item); return n.title.length + n.body.length + 150 * n.media.length; };
 function sameNews(a, b) {
@@ -4897,10 +4992,27 @@ function sameNews(a, b) {
 }
 function showAlso(post) {
   post.querySelector(".also")?.remove();
+  post.querySelector(".also-open")?.remove();
   const line = el("div", "also", "גם ב: ");
-  post._also.forEach((it, i) => { const a = el("a", null, byId(it.src)?.name || ""); a.href = linkOf(it); a.title = "פתיחת הידיעה בערוץ הזה"; line.append(...(i ? [", ", a] : [a])); });
+  post._also.forEach((it, i) => {
+    const a = el("button", null, byId(it.src)?.name || "");
+    a.type = "button"; a.title = "פתיחת הידיעה מהערוץ הזה כאן"; a.setAttribute("aria-expanded", "false");
+    a.addEventListener("click", () => openAlso(it, a, line));
+    line.append(...(i ? [", ", a] : [a]));
+  });
   const actions = post.querySelector(".actions");
   actions ? actions.before(line) : post.querySelector(".col")?.append(line);
+}
+// Open the same news from another channel in place, under the "גם ב" line; a second click on the same
+// channel closes it, and clicking a different channel swaps it.
+function openAlso(it, btn, line) {
+  const cur = line.nextElementSibling?.classList.contains("also-open") ? line.nextElementSibling : null;
+  const sameOpen = cur && cur._forKey === keyOf(it);
+  line.querySelectorAll("button[aria-expanded]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  if (cur) { if (sameOpen) return collapse(cur); cur.remove(); }
+  const post = render(it); post.removeAttribute("data-key");   // not a feed item: not counted, trimmed or merged
+  const wrap = el("div", "quote-open also-open"); wrap._forKey = keyOf(it); wrap.append(post);
+  line.after(wrap); btn.setAttribute("aria-expanded", "true");
 }
 // An async race (a late channel placed while the stream also loads, a double refresh) can render the same item
 // twice. The feed never shows one key twice: keep the first in the page, drop the rest. Runs before the merge.
@@ -5529,7 +5641,7 @@ addEventListener("pagehide", pauseAll);
 addEventListener("blur", () => document.querySelectorAll("video").forEach((v) => { if (v.muted || !v.controls) { v._hold = true; v.pause(); } }));
 
 // ---------- boot ----------
-new IntersectionObserver((e) => { if (e[0].isIntersecting) loadMore(); }, { root: scroller, rootMargin: "800px" }).observe($("#sentinel"));
+new IntersectionObserver((e) => { if (e[0].isIntersecting) loadMore(); }, { root: scroller, rootMargin: "2500px" }).observe($("#sentinel"));
 setInterval(() => document.querySelectorAll("#feed time[data-t]").forEach((t) => (t.textContent = ago(+t.dataset.t))), 30000);
 // ponytail: one self-scheduling timer, so a new refresh rate applies from the next round.
 function pollLoop() { if (!document.hidden) poll(); setTimeout(pollLoop, Math.max(10, (sv("svPoll") || +S.pollSec || POLL_MS / 1000)) * 1000); }

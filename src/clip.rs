@@ -31,7 +31,7 @@ pub fn copy_video(url: &str) -> Result<(), String> {
 pub fn download(url: &str, kind: &str) -> Result<String, String> {
     // ponytail: %USERPROFILE%\Downloads; a Downloads folder moved elsewhere needs SHGetKnownFolderPath.
     let dir = std::path::PathBuf::from(std::env::var("USERPROFILE").map_err(|e| e.to_string())?).join("Downloads");
-    let ext = match kind { "image" => "jpg", "audio" => "mp3", _ => "mp4" };
+    let ext = match kind { "image" => "jpg", "audio" => "mp3", "pdf" => "pdf", _ => "mp4" };
     let path = fetch(url, &dir, kind, ext, false)?;
     Ok(path.file_name().unwrap_or_default().to_string_lossy().into_owned())
 }
